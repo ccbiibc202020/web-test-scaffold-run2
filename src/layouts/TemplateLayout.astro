@@ -1,0 +1,89 @@
+---
+// src/layouts/TemplateLayout.astro
+import '@/styles/global.css';
+import type { ClientConfig } from '@/types/config';
+import { getPalette } from '@/data/palettes';
+
+export interface Props {
+  config: ClientConfig;
+  title?: string;
+  description?: string;
+  image?: string;
+  noindex?: boolean;
+}
+
+const { config, title, description, image, noindex = false } = Astro.props;
+
+const pageTitle =
+  title ?? config.site.title ?? `${config.tagline} · ${config.businessName}`;
+const pageDescription =
+  description ?? config.site.description ?? config.heroSub;
+const rawOgImage = image ?? config.site.ogImage ?? '/images/og.jpg';
+const canonical = new URL(Astro.url.pathname, config.site.domain).toString();
+const ogImage = new URL(rawOgImage, config.site.domain).toString();
+const favicon = new URL(config.site.favicon, config.site.domain).toString();
+const palette = getPalette(config.defaultPalette);
+const { vars } = palette;
+const paletteStyle =
+  `--bg:${vars.bg};` +
+  `--surface:${vars.surface};` +
+  `--text:${vars.text};` +
+  `--soft:${vars.soft};` +
+  `--accent:${vars.accent};` +
+  `--cta:${vars.cta};` +
+  `--border:${vars.border}`;
+---
+
+<!doctype html>
+<html lang={config.site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content={vars.bg} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta
+      name="robots"
+      content={noindex ? 'noindex, nofollow' : 'index, follow'}
+    />
+    <link rel="canonical" href={canonical} />
+
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+    <link rel="alternate icon" href="/favicon.ico" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={config.businessName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={config.site.lang} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={ogImage} />
+  </head>
+  <body style={paletteStyle} class="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)]">
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <script>
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('animate-fade-in-up');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.1, rootMargin: '0px 0px -40px 0px' },
+        );
+        document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+      }
+    </script>
+  </body>
+</html>

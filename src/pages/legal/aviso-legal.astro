@@ -1,0 +1,71 @@
+---
+// src/pages/legal/aviso-legal.astro
+import TemplateLayout from '@/layouts/TemplateLayout.astro';
+import { siteConfig } from '@/lib/config';
+
+const { legal, businessName } = siteConfig;
+---
+
+<TemplateLayout
+  config={siteConfig}
+  title={`Aviso legal · ${businessName}`}
+  noindex={true}
+>
+  <div class="template-page-shell">
+  <div class="relative mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:py-24">
+    <span class="template-kicker">Legal</span>
+    <h1 class="mt-5 font-display text-4xl font-bold leading-tight tracking-tight text-[var(--text)] sm:text-5xl">
+      Aviso legal
+    </h1>
+    <p class="mt-5 text-lg leading-relaxed text-[var(--soft)]">
+      Información legal y condiciones de uso del sitio.
+    </p>
+
+    <div class="template-card mt-10 divide-y divide-[var(--border)] px-5 py-2 sm:px-8">
+      <section class="py-7">
+        <h2 class="font-display text-2xl font-semibold tracking-tight text-[var(--text)]">Titular del sitio</h2>
+        <p class="mt-4 leading-8 text-[var(--soft)]">
+          Nombre comercial: {legal.company}<br />
+          CIF/NIF: {legal.cif}<br />
+          Dirección: {legal.address}<br />
+          Email: {legal.email}<br />
+          Dominio: {legal.domain}
+        </p>
+      </section>
+
+      <section class="py-7">
+        <h2 class="font-display text-2xl font-semibold tracking-tight text-[var(--text)]">Condiciones de uso</h2>
+        <p class="mt-4 leading-8 text-[var(--soft)]">
+          El acceso y uso de este sitio web atribuye la condición de usuario, aceptando las
+          presentes condiciones. El usuario se compromete a utilizar el sitio de forma lícita y
+          conforme a la moral y buenas costumbres.
+        </p>
+      </section>
+
+      <section class="py-7">
+        <h2 class="font-display text-2xl font-semibold tracking-tight text-[var(--text)]">Propiedad intelectual</h2>
+        <p class="mt-4 leading-8 text-[var(--soft)]">
+          Todos los contenidos del sitio son propiedad del titular o de terceros autorizados.
+          Queda prohibida su reproducción, distribución o transformación sin autorización expresa.
+        </p>
+      </section>
+
+      <section class="py-7">
+        <h2 class="font-display text-2xl font-semibold tracking-tight text-[var(--text)]">Responsabilidad</h2>
+        <p class="mt-4 leading-8 text-[var(--soft)]">
+          El titular no se hace responsable de los daños derivados del uso incorrecto del sitio
+          ni de los contenidos de terceros enlazados.
+        </p>
+      </section>
+
+      <section class="py-7">
+        <h2 class="font-display text-2xl font-semibold tracking-tight text-[var(--text)]">Legislación aplicable</h2>
+        <p class="mt-4 leading-8 text-[var(--soft)]">
+          Este aviso legal se rige por la legislación española. Para cualquier controversia, las
+          partes se someten a los Juzgados y Tribunales del domicilio del usuario.
+        </p>
+      </section>
+    </div>
+  </div>
+  </div>
+</TemplateLayout>

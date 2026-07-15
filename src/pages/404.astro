@@ -1,0 +1,31 @@
+---
+// src/pages/404.astro
+import { siteConfig } from '@/lib/config';
+import TemplateLayout from '@/layouts/TemplateLayout.astro';
+---
+
+<TemplateLayout
+  config={siteConfig}
+  title={`Página no encontrada · ${siteConfig.businessName}`}
+  noindex={true}
+>
+  <section class="template-page-shell">
+    <div class="relative mx-auto flex min-h-[72vh] max-w-4xl items-center justify-center px-4 py-16 text-center sm:px-6">
+      <div class="template-card w-full px-6 py-12 sm:px-10 sm:py-16">
+        <span class="template-kicker">Error 404</span>
+        <h1 class="mt-5 font-display text-7xl font-bold leading-none tracking-tight text-[var(--accent)] sm:text-8xl">
+          404
+        </h1>
+        <p class="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-[var(--soft)] sm:text-xl">
+          La página que buscas no existe o ha sido movida. Puedes volver al inicio para seguir navegando.
+        </p>
+        <a
+          href="/"
+          class="mt-8 inline-flex rounded-xl bg-[var(--cta)] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[var(--cta)]/20 transition duration-300 ease-out hover:-translate-y-0.5 hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
+        >
+          Volver al inicio
+        </a>
+      </div>
+    </div>
+  </section>
+</TemplateLayout>

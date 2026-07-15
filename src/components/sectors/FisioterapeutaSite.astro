@@ -1,0 +1,895 @@
+---
+import type { ClientConfig } from '@/types/config';
+import type { Palette } from '@/data/palettes';
+
+export interface Props {
+  content: ClientConfig;
+  palette: Palette;
+}
+
+const { content, palette } = Astro.props;
+const { vars } = palette;
+
+function toRgba(hex: string, alpha: number) {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+const style =
+  `--bg:${vars.bg};` +
+  `--surface:${vars.surface};` +
+  `--text:${vars.text};` +
+  `--soft:${vars.soft};` +
+  `--accent:${vars.accent};` +
+  `--gold:${vars.gold};` +
+  `--cta:${vars.cta};` +
+  `--border:${vars.border};` +
+  `--primary-alpha:${toRgba(vars.accent, 0.28)};` +
+  `--secondary-alpha:${toRgba(vars.gold, 0.28)};` +
+  `--bg-alpha-86:${toRgba(vars.bg, 0.86)};` +
+  `--bg-alpha-90:${toRgba(vars.bg, 0.9)};` +
+  `--bg-alpha-98:${toRgba(vars.bg, 0.98)};` +
+  `--bg-alpha-18:${toRgba(vars.bg, 0.18)};` +
+  `--surface-alpha-08:${toRgba(vars.surface, 0.08)};` +
+  `--surface-alpha-14:${toRgba(vars.surface, 0.14)};` +
+  `--surface-alpha-16:${toRgba(vars.surface, 0.16)};` +
+  `--surface-alpha-20:${toRgba(vars.surface, 0.2)};` +
+  `--surface-alpha-22:${toRgba(vars.surface, 0.22)};` +
+  `--surface-alpha-28:${toRgba(vars.surface, 0.28)};` +
+  `--surface-alpha-48:${toRgba(vars.surface, 0.48)};` +
+  `--surface-alpha-60:${toRgba(vars.surface, 0.6)};` +
+  `--surface-alpha-62:${toRgba(vars.surface, 0.62)};` +
+  `--surface-alpha-70:${toRgba(vars.surface, 0.7)};` +
+  `--surface-alpha-72:${toRgba(vars.surface, 0.72)};` +
+  `--surface-alpha-78:${toRgba(vars.surface, 0.78)};` +
+  `--surface-alpha-86:${toRgba(vars.surface, 0.86)};` +
+  `--surface-alpha-88:${toRgba(vars.surface, 0.88)};` +
+  `--surface-alpha-96:${toRgba(vars.surface, 0.96)}`;
+
+const navLinks = [
+  { label: 'Inicio', href: '#inicio' },
+  { label: 'Servicios', href: '#servicios' },
+  { label: 'Clínica', href: '#clinica' },
+  { label: 'Opiniones', href: '#opiniones' },
+  { label: 'Blog', href: '#blog' },
+  { label: 'Contacto', href: '#contacto' },
+];
+
+const professionals = content.professionals ?? [content.ownerName, 'Equipo disponible'];
+
+const serviceIcons = [
+  // 1 Fisioterapia deportiva
+  [
+    '<circle cx="50" cy="18" r="10"></circle>',
+    '<path d="M45 31c-10 8-16 19-20 33"></path>',
+    '<path d="M45 32l20 14 16-8"></path>',
+    '<path d="M38 54l21 10 11 21"></path>',
+    '<path d="M33 62l-9 22"></path>',
+    '<path d="M17 86h17"></path>',
+    '<path d="M65 88h20"></path>',
+  ],
+  // 2 Dolor cervical y lumbar
+  [
+    '<path d="M29 13c-9 12-11 26-5 40 4 9 4 20-1 33"></path>',
+    '<path d="M72 13c9 12 11 26 5 40-4 9-4 20 1 33"></path>',
+    '<path d="M50 16v68"></path>',
+    '<circle cx="50" cy="27" r="4"></circle>',
+    '<circle cx="50" cy="42" r="4"></circle>',
+    '<circle cx="50" cy="57" r="4"></circle>',
+    '<circle cx="50" cy="72" r="4"></circle>',
+    '<path d="M40 30h-13"></path>',
+    '<path d="M60 30h13"></path>',
+    '<path d="M39 58h-16"></path>',
+    '<path d="M61 58h16"></path>',
+  ],
+  // 3 Rehabilitación funcional
+  [
+    '<path d="M22 61c9-4 17-6 25-4"></path>',
+    '<path d="M46 30v27c0 9 7 16 17 16h8c7 0 12-5 12-12 0-8-6-13-14-13h-7"></path>',
+    '<path d="M46 30c4-7 10-9 17-8"></path>',
+    '<path d="M32 37c-7 8-12 18-14 30-2 11 5 18 16 18h39"></path>',
+    '<path d="M31 38l16 19"></path>',
+    '<path d="M64 48c0-8 5-14 13-16"></path>',
+  ],
+  // 4 Ejercicio terapéutico
+  [
+    '<circle cx="50" cy="18" r="9"></circle>',
+    '<path d="M50 30v24"></path>',
+    '<path d="M31 42c9 6 17 9 19 12 2-3 10-6 19-12"></path>',
+    '<path d="M27 75c9-12 18-18 28-18"></path>',
+    '<path d="M73 75c-9-12-18-18-28-18"></path>',
+    '<path d="M18 82c18 4 33 4 46 0"></path>',
+    '<path d="M82 82c-13 3-24 3-34 0"></path>',
+  ],
+  // 5 Terapia manual
+  [
+    '<path d="M22 51V32c0-5 7-5 7 0v18"></path>',
+    '<path d="M29 49V25c0-5 8-5 8 0v24"></path>',
+    '<path d="M37 49V28c0-5 8-5 8 0v26"></path>',
+    '<path d="M45 55l10-10c4-4 10 1 7 6L49 75c-3 6-9 10-16 10-10 0-18-8-18-18V49"></path>',
+    '<path d="M78 51V32c0-5-7-5-7 0v18"></path>',
+    '<path d="M71 49V25c0-5-8-5-8 0v24"></path>',
+    '<path d="M63 49V28c0-5-8-5-8 0v26"></path>',
+    '<path d="M55 55L45 45c-4-4-10 1-7 6l13 24c3 6 9 10 16 10 10 0 18-8 18-18V49"></path>',
+  ],
+  // 6 Ondas y tecnología
+  [
+    '<path d="M48 10L28 51h20L39 90l32-50H51l10-30z"></path>',
+    '<path d="M17 27c-7 8-10 17-10 27s3 19 10 27"></path>',
+    '<path d="M83 27c7 8 10 17 10 27s-3 19-10 27"></path>',
+    '<path d="M25 38c-4 5-6 10-6 16s2 11 6 16"></path>',
+    '<path d="M75 38c4 5 6 10 6 16s-2 11-6 16"></path>',
+  ],
+];
+
+const waLink = `https://wa.me/${content.whatsapp}?text=Hola%2C%20me%20interesa%20pedir%20cita`;
+---
+
+<div id="demo-root" class="fisio-site" style={style}>
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="#inicio" aria-label={`Inicio ${content.businessName}`}>
+        <span>{content.businessName}</span>
+      </a>
+
+      <nav class="menu" id="menu" aria-label="Navegación principal">
+        {navLinks.map((link) => (
+          <a href={link.href}>{link.label}</a>
+        ))}
+      </nav>
+
+      <div class="nav-actions">
+        <button class="ghost-icon" aria-label="Buscar">⌕</button>
+        <button class="ghost-icon hamburger" id="hamburger" aria-label="Abrir menú">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="inicio" class="hero">
+    <div class="container hero-grid">
+      <aside class="appointment-card" aria-label="Formulario de reserva de cita">
+        <p class="eyebrow">Estamos aquí para ayudarte</p>
+        <h1>Reserva tu cita</h1>
+        <form class="form-grid" id="appointmentForm">
+          <select class="field" name="tratamiento" required>
+            <option value="">Selecciona tratamiento</option>
+            {(content.services ?? []).map((s) => <option>{s.title}</option>)}
+          </select>
+          <select class="field" name="profesional" required>
+            <option value="">Selecciona fisioterapeuta</option>
+            {professionals.map((p) => <option>{p}</option>)}
+          </select>
+          <input class="field" name="nombre" type="text" placeholder="Tu nombre completo" autocomplete="name" required />
+          <input class="field" name="telefono" type="tel" placeholder="Teléfono" autocomplete="tel" required />
+          <input class="field" name="fecha" id="fecha" type="date" required />
+          <button class="btn btn-primary" type="submit">Pedir cita</button>
+          <p class="form-note" id="formNote" role="status"></p>
+        </form>
+      </aside>
+
+      <section class="hero-copy" aria-label="Presentación de la clínica">
+        <p class="eyebrow" style="color: var(--accent);">{content.heroBadge}</p>
+        <h2>{content.tagline}</h2>
+        <p>{content.heroSub}</p>
+        <a class="btn btn-dark" href="#contacto">Hablar con la clínica</a>
+        <div class="hero-badges" aria-label="Beneficios">
+          {(content.highlights ?? []).map((h) => <span class="badge">{h}</span>)}
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="container stats" aria-label="Datos de la clínica">
+    {(content.stats ?? []).map((stat) => (
+      <div class="stat"><strong>{stat.value}</strong><span>{stat.label}</span></div>
+    ))}
+  </div>
+
+  <section id="servicios">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" style="color: var(--accent);">Tratamientos</p>
+        <h2>Servicios para volver a sentirte bien</h2>
+        <p>{content.servicesIntro}</p>
+      </div>
+      <div class="cards">
+        {(content.services ?? []).map((service, idx) => (
+          <article class="card">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 100 100" role="img" set:html={serviceIcons[idx % serviceIcons.length].join('')} />
+            </div>
+            <h3>{service.title}</h3>
+            <p>{service.desc}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="clinica" class="clinic-section">
+    <div class="container split">
+      <div class="visual" aria-hidden="true"></div>
+      <div>
+        <p class="eyebrow" style="color: var(--accent);">Método {content.businessName}</p>
+        <h2>No tratamos síntomas, tratamos personas</h2>
+        <p>{content.about}</p>
+        <ul class="checklist">
+          {(content.aboutPoints ?? []).map((point) => <li>{point}</li>)}
+        </ul>
+        <a class="btn btn-dark" href="#inicio">Reservar valoración</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="opiniones">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" style="color: var(--accent);">Pacientes felices</p>
+        <h2>Opiniones de quienes ya se han recuperado</h2>
+      </div>
+      <div class="reviews">
+        {(content.testimonials ?? []).map((t) => (
+          <article class="review">
+            <div class="stars">★★★★★</div>
+            <p>“{t.text}”</p>
+            <strong>{t.author}</strong>
+            <span>{t.meta}</span>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="blog">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" style="color: var(--accent);">Blog</p>
+        <h2>Consejos para moverte mejor</h2>
+        <p>Contenido útil y cercano sobre fisioterapia, ejercicio y bienestar. Publicamos cada semana.</p>
+      </div>
+      <div class="cards">
+        {(content.posts ?? []).map((post) => (
+          <article class="card blog-card">
+            <div class="blog-img">
+              <img src={post.image} alt={post.title} loading="lazy" decoding="async" />
+            </div>
+            <span class="blog-cat">{post.category}</span>
+            <div class="blog-meta">
+              <span>{post.date}</span>
+              <span>·</span>
+              <span>{post.readTime} de lectura</span>
+            </div>
+            <h3>{post.title}</h3>
+            <p>{post.excerpt}</p>
+            <span class="blog-link">Leer más →</span>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="contacto" class="cta-section">
+    <div class="container cta">
+      <div>
+        <h2>¿Listo para empezar tu recuperación?</h2>
+        <p>Cuéntanos qué te ocurre y te orientamos sobre el tratamiento más adecuado para ti.</p>
+      </div>
+      <a class="btn btn-primary" href={`tel:${content.phone.replace(/\s/g, '')}`}>Llamar ahora</a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <h3>{content.businessName}</h3>
+        <p>Clínica de fisioterapia, rehabilitación y movimiento. Cambia textos, teléfono, dirección e imagen para adaptarlo a tu marca.</p>
+      </div>
+      <div>
+        <h4>Contacto</h4>
+        <div class="footer-list">
+          <a href={`tel:${content.phone.replace(/\s/g, '')}`}>{content.phone}</a>
+          <a href={`mailto:${content.email}`}>{content.email}</a>
+          <span>{content.address} · {content.city}</span>
+        </div>
+      </div>
+      <div>
+        <h4>Horario</h4>
+        <div class="footer-list">
+          {(content.hours ?? []).map((h) => <span>{h.day}: {h.time}</span>)}
+          <a href="#inicio">Reservar cita</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <a
+    href={waLink}
+    target="_blank"
+    rel="noopener"
+    aria-label="Escríbenos por WhatsApp"
+    class="fisio-wa fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-green-500 text-white shadow-2xl transition hover:scale-110 hover:bg-green-600"
+  >
+    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-40"></span>
+    <svg class="relative h-7 w-7" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884"/>
+    </svg>
+  </a>
+</div>
+
+<script>
+  (function () {
+    const root = document.querySelector('.fisio-site');
+    if (!root) return;
+    const menu = root.querySelector('#menu');
+    const hamburger = root.querySelector('#hamburger');
+    const fecha = root.querySelector('#fecha');
+    const form = root.querySelector('#appointmentForm');
+    const note = root.querySelector('#formNote');
+
+    hamburger?.addEventListener('click', () => {
+      menu?.classList.toggle('open');
+    });
+
+    root.querySelectorAll('.menu a').forEach((link) => {
+      link.addEventListener('click', () => menu?.classList.remove('open'));
+    });
+
+    if (fecha && fecha instanceof HTMLInputElement) {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      fecha.min = `${yyyy}-${mm}-${dd}`;
+    }
+
+    form?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = new FormData(form as HTMLFormElement);
+      const nombre = data.get('nombre') || 'Paciente';
+      if (note) note.textContent = `Gracias, ${nombre}. Te contactaremos para confirmar la cita.`;
+      (form as HTMLFormElement).reset();
+    });
+  })();
+</script>
+
+<style>
+  .fisio-site {
+    --primary: var(--accent);
+    --primary-dark: var(--cta);
+    --secondary: var(--gold);
+    --ink: var(--text);
+    --muted: var(--soft);
+    --white: var(--surface);
+    --line: var(--border);
+    --shadow: 0 24px 70px rgba(23, 32, 51, 0.14);
+    --radius: 28px;
+    --max: 1180px;
+
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.55;
+  }
+
+  .fisio-site * { box-sizing: border-box; }
+  .fisio-site a { color: inherit; text-decoration: none; }
+  .fisio-site img { max-width: 100%; display: block; }
+  .fisio-site button,
+  .fisio-site input,
+  .fisio-site select,
+  .fisio-site textarea { font: inherit; }
+
+  .fisio-site .container {
+    width: min(var(--max), calc(100% - 32px));
+    margin-inline: auto;
+  }
+
+  .fisio-site .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg-alpha-86);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--surface-alpha-70);
+  }
+  .fisio-site .nav {
+    min-height: 84px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .fisio-site .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.55rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+  }
+  .fisio-site .brand-mark {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: var(--white);
+    box-shadow: 0 14px 30px var(--primary-alpha);
+  }
+  .fisio-site .brand span:last-child { color: var(--primary); }
+  .fisio-site .menu {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .fisio-site .menu a {
+    position: relative;
+    color: var(--ink);
+    opacity: 0.86;
+  }
+  .fisio-site .menu a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -10px;
+    height: 3px;
+    border-radius: 20px;
+    background: var(--primary);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s ease;
+  }
+  .fisio-site .menu a:hover::after,
+  .fisio-site .menu a.active::after { transform: scaleX(1); }
+  .fisio-site .nav-actions { display: flex; align-items: center; gap: 12px; }
+  .fisio-site .ghost-icon {
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 99px;
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: 0 10px 22px rgba(23, 32, 51, 0.08);
+    cursor: pointer;
+  }
+  .fisio-site .hamburger { display: none; }
+
+  .fisio-site .hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    min-height: calc(100vh - 84px);
+    display: flex;
+    align-items: center;
+    padding: 66px 0 78px;
+    background:
+      linear-gradient(90deg, var(--bg-alpha-98) 0%, var(--bg-alpha-90) 36%, var(--bg-alpha-18) 73%);
+  }
+  .fisio-site .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(circle at 83% 18%, var(--secondary-alpha), transparent 30%),
+      radial-gradient(circle at 4% 82%, var(--primary-alpha), transparent 26%),
+      linear-gradient(135deg, var(--bg), var(--surface) 42%, var(--bg));
+  }
+  .fisio-site .hero::after {
+    content: "";
+    position: absolute;
+    right: 5vw;
+    bottom: 48px;
+    width: min(520px, 44vw);
+    aspect-ratio: 1 / 0.78;
+    z-index: -1;
+    border-radius: 44px;
+    background:
+      linear-gradient(135deg, var(--surface-alpha-72), var(--surface-alpha-20)),
+      radial-gradient(circle at 30% 70%, var(--secondary) 0 9%, transparent 10%),
+      radial-gradient(circle at 84% 30%, var(--primary) 0 11%, transparent 12%),
+      linear-gradient(140deg, var(--secondary-alpha), var(--primary-alpha));
+    border: 1px solid var(--surface-alpha-70);
+    box-shadow: var(--shadow);
+    opacity: 0.86;
+  }
+  .fisio-site .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(290px, 430px) 1fr;
+    gap: 46px;
+    align-items: center;
+  }
+
+  .fisio-site .appointment-card {
+    padding: 32px;
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: var(--white);
+    box-shadow: 0 30px 70px var(--primary-alpha);
+  }
+  .fisio-site .eyebrow {
+    margin: 0 0 8px;
+    font-size: 0.78rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.96;
+  }
+  .fisio-site .appointment-card h1 {
+    margin: 0 0 20px;
+    font-size: clamp(1.6rem, 4vw, 2.45rem);
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+  }
+  .fisio-site .form-grid { display: grid; gap: 12px; }
+  .fisio-site .field {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 18px;
+    border: 1px solid var(--surface-alpha-28);
+    border-radius: 999px;
+    outline: 0;
+    background: var(--surface-alpha-14);
+    color: var(--white);
+  }
+  .fisio-site .field::placeholder { color: var(--surface-alpha-86); }
+  .fisio-site select.field {
+    appearance: none;
+    background-image:
+      linear-gradient(45deg, transparent 50%, #fff 50%),
+      linear-gradient(135deg, #fff 50%, transparent 50%);
+    background-position: calc(100% - 24px) 20px, calc(100% - 17px) 20px;
+    background-size: 7px 7px, 7px 7px;
+    background-repeat: no-repeat;
+  }
+  .fisio-site select.field option { color: var(--ink); }
+  .fisio-site .field:focus {
+    border-color: var(--surface-alpha-86);
+    box-shadow: 0 0 0 4px var(--surface-alpha-16);
+  }
+  .fisio-site .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 0 26px;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .fisio-site .btn:hover { transform: translateY(-2px); }
+  .fisio-site .btn-primary {
+    color: var(--primary-dark);
+    background: var(--white);
+    box-shadow: 0 16px 34px rgba(23, 32, 51, 0.14);
+  }
+  .fisio-site .btn-dark {
+    color: var(--white);
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    box-shadow: 0 20px 38px var(--secondary-alpha);
+  }
+  .fisio-site .form-note { min-height: 22px; margin: 12px 0 0; font-size: 0.88rem; font-weight: 700; }
+
+  .fisio-site .hero-copy {
+    max-width: 590px;
+    padding: 30px;
+    border-radius: var(--radius);
+    background: var(--surface-alpha-48);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--surface-alpha-60);
+  }
+  .fisio-site .hero-copy h2 {
+    margin: 0 0 14px;
+    font-size: clamp(2.3rem, 6vw, 4.8rem);
+    line-height: 0.98;
+    letter-spacing: -0.07em;
+  }
+  .fisio-site .hero-copy p { max-width: 500px; margin: 0 0 24px; color: var(--muted); font-size: 1.08rem; }
+  .fisio-site .hero-badges { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+  .fisio-site .badge {
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--ink);
+    font-size: 0.9rem;
+    font-weight: 800;
+    box-shadow: 0 12px 24px rgba(23, 32, 51, 0.08);
+  }
+
+  .fisio-site section { padding: 88px 0; }
+  .fisio-site .section-head {
+    max-width: 710px;
+    margin: 0 auto 38px;
+    text-align: center;
+  }
+  .fisio-site .section-head h2 {
+    margin: 0 0 12px;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.05;
+    letter-spacing: -0.055em;
+  }
+  .fisio-site .section-head p { margin: 0; color: var(--muted); }
+
+  .fisio-site .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-top: -46px;
+    position: relative;
+    z-index: 3;
+  }
+  .fisio-site .stat {
+    padding: 24px;
+    border-radius: 24px;
+    background: var(--white);
+    box-shadow: 0 18px 50px rgba(23, 32, 51, 0.08);
+    border: 1px solid var(--surface-alpha-88);
+  }
+  .fisio-site .stat strong { display: block; font-size: 2rem; letter-spacing: -0.05em; color: var(--primary-dark); }
+  .fisio-site .stat span { color: var(--muted); font-weight: 700; }
+
+  .fisio-site .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .fisio-site .card {
+    min-height: 240px;
+    padding: 28px;
+    border-radius: 28px;
+    background: var(--white);
+    box-shadow: 0 20px 50px rgba(23, 32, 51, 0.07);
+    border: 1px solid var(--line);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .fisio-site .card:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+  .fisio-site .icon {
+    width: 92px;
+    height: 92px;
+    display: grid;
+    place-items: start;
+    margin-bottom: 22px;
+    color: var(--primary-dark);
+  }
+  .fisio-site .icon svg {
+    width: 92px;
+    height: 92px;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 5.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .fisio-site .card:hover .icon { color: var(--secondary); }
+  .fisio-site .card h3 { margin: 0 0 10px; font-size: 1.2rem; letter-spacing: -0.03em; }
+  .fisio-site .card p { margin: 0; color: var(--muted); }
+
+  .fisio-site .split {
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 44px;
+    align-items: center;
+  }
+  .fisio-site .visual {
+    min-height: 520px;
+    border-radius: 36px;
+    background:
+      radial-gradient(circle at 20% 25%, var(--primary-alpha), transparent 20%),
+      radial-gradient(circle at 85% 75%, var(--secondary-alpha), transparent 22%),
+      linear-gradient(135deg, var(--surface), var(--bg));
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .fisio-site .visual::before {
+    content: "";
+    position: absolute;
+    inset: 48px;
+    border-radius: 32px;
+    background: var(--surface-alpha-62);
+    border: 1px solid var(--surface-alpha-72);
+  }
+  .fisio-site .visual::after {
+    content: "FISIO\A TERAPIA\A REHAB";
+    white-space: pre;
+    position: absolute;
+    left: 58px;
+    bottom: 58px;
+    font-size: clamp(2.2rem, 6vw, 5rem);
+    line-height: 0.85;
+    font-weight: 950;
+    letter-spacing: -0.08em;
+    color: rgba(23, 32, 51, 0.08);
+  }
+  .fisio-site .checklist { display: grid; gap: 14px; margin: 26px 0; padding: 0; list-style: none; }
+  .fisio-site .checklist li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    color: var(--muted);
+    font-weight: 650;
+  }
+  .fisio-site .checklist li::before {
+    content: "✓";
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--white);
+    background: var(--secondary);
+    font-size: 0.86rem;
+    font-weight: 900;
+  }
+
+  .fisio-site .reviews {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .fisio-site .review {
+    padding: 28px;
+    border-radius: 28px;
+    background: linear-gradient(180deg, var(--surface), var(--bg));
+    border: 1px solid var(--line);
+  }
+  .fisio-site .stars { color: var(--gold); letter-spacing: 2px; margin-bottom: 12px; }
+  .fisio-site .review p { color: var(--muted); margin: 0 0 18px; }
+  .fisio-site .review strong { display: block; }
+
+  /* Blog */
+  .fisio-site .blog-card { display: flex; flex-direction: column; }
+  .fisio-site .blog-img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 20px 20px 0 0;
+    margin: -28px -28px 18px -28px;
+    width: calc(100% + 56px);
+  }
+  .fisio-site .blog-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  .fisio-site .blog-card:hover .blog-img img { transform: scale(1.05); }
+  .fisio-site .blog-cat {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--primary-alpha);
+    color: var(--primary-dark);
+    font-size: 0.78rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .fisio-site .blog-meta {
+    display: flex;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .fisio-site .blog-card h3 {
+    margin: 0 0 8px;
+    font-size: 1.1rem;
+    letter-spacing: -0.03em;
+    transition: color 0.2s;
+  }
+  .fisio-site .blog-card:hover h3 { color: var(--primary-dark); }
+  .fisio-site .blog-card p {
+    margin: 0;
+    color: var(--muted);
+    flex: 1;
+    font-size: 0.92rem;
+  }
+  .fisio-site .blog-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 14px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    color: var(--primary-dark);
+    transition: gap 0.2s;
+  }
+  .fisio-site .blog-card:hover .blog-link { gap: 8px; }
+
+  .fisio-site .cta-section { padding-top: 0; }
+  .fisio-site .cta {
+    padding: 54px;
+    border-radius: 38px;
+    color: var(--white);
+    background:
+      radial-gradient(circle at 15% 30%, var(--surface-alpha-22), transparent 24%),
+      linear-gradient(135deg, var(--primary), var(--secondary));
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+  }
+  .fisio-site .cta h2 { margin: 0 0 8px; font-size: clamp(1.9rem, 4vw, 3rem); letter-spacing: -0.055em; line-height: 1.02; }
+  .fisio-site .cta p { margin: 0; opacity: 0.9; max-width: 620px; }
+
+  .fisio-site .footer {
+    padding: 46px 0;
+    background: var(--text);
+    color: var(--surface-alpha-78);
+  }
+  .fisio-site .footer-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr 0.8fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .fisio-site .footer h3,
+  .fisio-site .footer h4 { color: var(--white); margin: 0 0 12px; }
+  .fisio-site .footer p,
+  .fisio-site .footer a { color: var(--surface-alpha-72); }
+  .fisio-site .footer a:hover { color: var(--white); }
+  .fisio-site .footer-list { display: grid; gap: 8px; }
+  .fisio-site .fisio-wa { color: var(--surface); }
+
+  @media (max-width: 920px) {
+    .fisio-site .hamburger { display: inline-grid; place-items: center; }
+    .fisio-site .menu {
+      position: absolute;
+      top: 84px;
+      left: 16px;
+      right: 16px;
+      padding: 22px;
+      border-radius: 22px;
+      display: none;
+      flex-direction: column;
+      align-items: flex-start;
+      background: var(--surface-alpha-96);
+      box-shadow: var(--shadow);
+    }
+    .fisio-site .menu.open { display: flex; }
+    .fisio-site .hero { padding-top: 38px; }
+    .fisio-site .hero-grid,
+    .fisio-site .split { grid-template-columns: 1fr; }
+    .fisio-site .hero-copy { order: -1; }
+    .fisio-site .stats,
+    .fisio-site .cards,
+    .fisio-site .reviews,
+    .fisio-site .footer-grid { grid-template-columns: repeat(2, 1fr); }
+    .fisio-site .cta { align-items: flex-start; flex-direction: column; }
+  }
+  @media (max-width: 640px) {
+    .fisio-site .container { width: min(100% - 22px, var(--max)); }
+    .fisio-site .nav { min-height: 72px; }
+    .fisio-site .brand { font-size: 1.1rem; white-space: normal; }
+    .fisio-site .menu { top: 72px; }
+    .fisio-site .nav-actions .ghost-icon:first-child { display: none; }
+    .fisio-site .hero { min-height: auto; padding: 28px 0 54px; }
+    .fisio-site .appointment-card,
+    .fisio-site .hero-copy,
+    .fisio-site .cta { padding: 24px; }
+    .fisio-site .stats,
+    .fisio-site .cards,
+    .fisio-site .reviews,
+    .fisio-site .footer-grid { grid-template-columns: 1fr; }
+    .fisio-site section { padding: 62px 0; }
+    .fisio-site .visual { min-height: 360px; }
+  }
+</style>

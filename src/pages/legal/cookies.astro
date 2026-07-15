@@ -1,0 +1,70 @@
+---
+// src/pages/legal/cookies.astro
+import TemplateLayout from '@/layouts/TemplateLayout.astro';
+import { siteConfig } from '@/lib/config';
+
+const { legal, businessName } = siteConfig;
+---
+
+<TemplateLayout
+  config={siteConfig}
+  title={`Política de cookies · ${businessName}`}
+  noindex={true}
+>
+  <div class="template-page-shell">
+  <div class="relative mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:py-24">
+    <span class="template-kicker">Legal</span>
+    <h1 class="mt-5 font-display text-4xl font-bold leading-tight tracking-tight text-[var(--text)] sm:text-5xl">
+      Política de cookies
+    </h1>
+    <p class="mt-5 text-lg leading-relaxed text-[var(--soft)]">
+      Información sobre el uso de cookies en nuestro sitio.
+    </p>
+
+    <div class="template-card mt-10 divide-y divide-[var(--border)] px-5 py-2 sm:px-8">
+      <section class="py-7">
+        <h2 class="font-display text-2xl font-semibold tracking-tight text-[var(--text)]">¿Qué son las cookies?</h2>
+        <p class="mt-4 leading-8 text-[var(--soft)]">
+          Las cookies son pequeños archivos de texto que se almacenan en tu dispositivo cuando
+          visitas una web.
+        </p>
+      </section>
+
+      <section class="py-7">
+        <h2 class="font-display text-2xl font-semibold tracking-tight text-[var(--text)]">Cookies que utilizamos</h2>
+        <ul class="mt-4 list-disc space-y-3 pl-5 leading-8 text-[var(--soft)] marker:text-[var(--accent)]">
+          <li>
+            <strong class="text-[var(--text)]">Cookies técnicas:</strong> necesarias para el
+            funcionamiento del sitio.
+          </li>
+          <li>
+            <strong class="text-[var(--text)]">Cookies de análisis:</strong> nos permiten
+            conocer cómo se usa la web para mejorarla.
+          </li>
+        </ul>
+      </section>
+
+      <section class="py-7">
+        <h2 class="font-display text-2xl font-semibold tracking-tight text-[var(--text)]">Gestión de cookies</h2>
+        <p class="mt-4 leading-8 text-[var(--soft)]">
+          Puedes configurar tu navegador para rechazar las cookies. Ten en cuenta que algunas
+          funciones del sitio podrían no estar disponibles.
+        </p>
+      </section>
+
+      <section class="py-7">
+        <h2 class="font-display text-2xl font-semibold tracking-tight text-[var(--text)]">Más información</h2>
+        <p class="mt-4 leading-8 text-[var(--soft)]">
+          {legal.domain} utiliza cookies técnicas necesarias para el funcionamiento del sitio y,
+          en su caso, cookies analíticas para mejorar la experiencia de navegación. Puedes
+          configurar o rechazar las cookies no esenciales desde tu navegador. Al continuar
+          navegando, entendemos que aceptas el uso de las cookies técnicas.
+        </p>
+        <p class="mt-4 leading-8 text-[var(--soft)]">
+          Para cualquier duda, escríbenos a {legal.email}.
+        </p>
+      </section>
+    </div>
+  </div>
+  </div>
+</TemplateLayout>

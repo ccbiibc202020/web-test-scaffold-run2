@@ -1,0 +1,1180 @@
+---
+import type { ClientConfig } from '@/types/config';
+import type { Palette } from '@/data/palettes';
+
+export interface Props {
+  content: ClientConfig;
+  palette: Palette;
+}
+
+const { content, palette } = Astro.props;
+const { vars } = palette;
+
+function toRgba(hex: string, alpha: number) {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+const style =
+  `--bg:${vars.bg};` +
+  `--surface:${vars.surface};` +
+  `--text:${vars.text};` +
+  `--soft:${vars.soft};` +
+  `--accent:${vars.accent};` +
+  `--gold:${vars.gold};` +
+  `--cta:${vars.cta};` +
+  `--border:${vars.border};` +
+  `--accent-alpha:${toRgba(vars.accent, 0.12)};` +
+  `--accent-alpha-20:${toRgba(vars.accent, 0.2)};` +
+  `--accent-alpha-28:${toRgba(vars.accent, 0.28)};` +
+  `--accent-alpha-40:${toRgba(vars.accent, 0.4)};` +
+  `--gold-alpha:${toRgba(vars.gold, 0.22)};` +
+  `--gold-alpha-30:${toRgba(vars.gold, 0.3)};` +
+  `--bg-alpha-86:${toRgba(vars.bg, 0.86)};` +
+  `--bg-alpha-90:${toRgba(vars.bg, 0.9)};` +
+  `--bg-alpha-95:${toRgba(vars.bg, 0.95)};` +
+  `--surface-alpha-08:${toRgba(vars.surface, 0.08)};` +
+  `--surface-alpha-14:${toRgba(vars.surface, 0.14)};` +
+  `--surface-alpha-20:${toRgba(vars.surface, 0.2)};` +
+  `--surface-alpha-28:${toRgba(vars.surface, 0.28)};` +
+  `--surface-alpha-48:${toRgba(vars.surface, 0.48)};` +
+  `--surface-alpha-60:${toRgba(vars.surface, 0.6)};` +
+  `--surface-alpha-70:${toRgba(vars.surface, 0.7)};` +
+  `--surface-alpha-78:${toRgba(vars.surface, 0.78)};` +
+  `--surface-alpha-86:${toRgba(vars.surface, 0.86)};` +
+  `--surface-alpha-88:${toRgba(vars.surface, 0.88)};` +
+  `--surface-alpha-96:${toRgba(vars.surface, 0.96)};` +
+  `--text-alpha-08:${toRgba(vars.text, 0.08)};` +
+  `--text-alpha-12:${toRgba(vars.text, 0.12)};` +
+  `--text-alpha-70:${toRgba(vars.text, 0.7)};` +
+  `--text-alpha-90:${toRgba(vars.text, 0.9)}`;
+
+const year = new Date().getFullYear();
+const waLink = `https://wa.me/${content.whatsapp}?text=Hola%2C%20me%20interesa%20pedir%20cita`;
+const mapQuery = encodeURIComponent(`${content.address} ${content.city}`);
+
+const navLinks = [
+  { label: 'Inicio', href: '#inicio' },
+  { label: 'Plan', href: '#plan' },
+  { label: 'Farmacia', href: '#farmacia' },
+  { label: 'Servicios', href: '#servicios' },
+  { label: 'Promociones', href: '#promociones' },
+  { label: 'Blog', href: '#blog' },
+  { label: 'Contacto', href: '#contacto' },
+];
+
+const professionals = content.professionals ?? [content.ownerName, 'Equipo disponible'];
+
+// Marcas genéricas para el grid (replicando el grid de logos de la web original)
+const brandNames = [
+  'DermaLab', 'NutriCare', 'PharmaPlus', 'BioSkin', 'VitalEssence', 'HerbNatura',
+  'SportLife', 'OrthoFlex', 'OmegaHealth', 'PodoComfort', 'CapilNatural', 'ISDIN',
+  'BabyCare', 'LactaMater', 'TensioControl', 'NutriInfant', 'Artesanía Local', 'Boomer Lab',
+];
+
+// Iconos SVG para servicios (estilo iconbox de la web original)
+const serviceIcons: Record<string, string> = {
+  atencion: 'M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z',
+  nutricion: 'M15.182 15.182a4.5 4.5 0 01-6.364 0M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75zm-.375 0h.008v.015h-.008V9.75zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75zm-.375 0h.008v.015h-.008V9.75z',
+  corazon: 'M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z',
+  gota: 'M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418',
+  hoja: 'M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z',
+  hueso: 'M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z',
+  biberon: 'M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z',
+  caja: 'M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0l-3-3m3 3l3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z',
+  silla: 'M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418',
+  usuarios: 'M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z',
+};
+
+// Mapeo de índices de servicio a iconos
+const svcIconKeys = ['atencion', 'nutricion', 'silla', 'corazon', 'hoja', 'gota', 'biberon', 'caja'];
+
+// Hero slides (simulando el slider revolution)
+const heroSlides = [
+  {
+    image: 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=1920&q=80',
+    title: 'Nos preocupamos por ti',
+    subtitle: 'Atención farmacéutica personalizada',
+    badge: 'Abierto 12H',
+  },
+  {
+    image: 'https://images.unsplash.com/photo-1576602976047-174e57a47881?auto=format&fit=crop&w=1920&q=80',
+    title: 'Servicio personalizado',
+    subtitle: 'Queremos hacerte la vida más fácil',
+    badge: 'Consejo farmacéutico gratuito',
+  },
+  {
+    image: 'https://images.unsplash.com/photo-1631549916768-4119b2e5f926?auto=format&fit=crop&w=1920&q=80',
+    title: 'Tu espacio de salud',
+    subtitle: 'Nutrición, belleza y bienestar',
+    badge: 'Más de 25 años en el barrio',
+  },
+];
+
+// Quick links cards (3 cards como en la web original)
+const quickCards = [
+  { title: 'Encargo Exprés', desc: 'Reserva por WhatsApp y recoge sin esperas', icon: 'caja', href: '#contacto' },
+  { title: 'Consulta Online', desc: 'Te asesoramos sin moverte de casa', icon: 'atencion', href: '#contacto' },
+  { title: 'Reserva de Citas', desc: 'Pide cita para nuestros servicios especializados', icon: 'corazon', href: '#contacto' },
+];
+
+// Recorrido claro para explicar el plan de atención de la farmacia
+const carePlanSteps = [
+  {
+    n: '01',
+    title: 'Nos cuentas qué necesitas',
+    desc: 'Medicación, piel, nutrición, bebé o movilidad: empezamos por entender tu caso y resolver dudas urgentes.',
+  },
+  {
+    n: '02',
+    title: 'Ordenamos prioridades',
+    desc: 'Te indicamos qué hacer primero, qué revisar y cuándo conviene pedir una cita de seguimiento.',
+  },
+  {
+    n: '03',
+    title: 'Preparamos tu solución',
+    desc: 'Dejamos listo tu encargo, rutina o recomendación para que recojas sin esperas o lo gestiones por WhatsApp.',
+  },
+  {
+    n: '04',
+    title: 'Seguimiento cercano',
+    desc: 'Si hay tratamiento crónico, tensión, colesterol o cuidado continuado, te ayudamos a mantener el control.',
+  },
+];
+
+// Promociones (simulando el slider de promociones)
+const promociones = [
+  { title: 'Protección Solar', desc: 'Toda la gama con 15% dto.', image: 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=600&q=80' },
+  { title: 'Cuidado Capilar', desc: 'Tratamientos anticaída en oferta', image: 'https://images.unsplash.com/photo-1585435557343-3b092031a831?auto=format&fit=crop&w=600&q=80' },
+  { title: 'Nutrición Deportiva', desc: 'Suplementos y asesoramiento', image: 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=600&q=80' },
+];
+
+// Contadores (100% stats como en la web original)
+const counters = [
+  { value: '100', suffix: '%', label: 'Atención Farmacéutica' },
+  { value: '100', suffix: '%', label: 'Cuidado al Paciente' },
+  { value: '100', suffix: '%', label: 'Buscando la Excelencia' },
+];
+
+---
+
+<div id="demo-root" class="farmacia-site" style={style}>
+  <!-- ===== HEADER (2 filas como la web original) ===== -->
+  <header class="topbar" id="farmacia-header">
+    <!-- Fila superior: logo + redes + teléfono -->
+    <div class="header-top">
+      <div class="container header-top-inner">
+        <a class="brand" href="#inicio" aria-label={`Inicio ${content.businessName}`}>
+          <span class="brand-name">{content.businessName}</span>
+        </a>
+        <div class="header-top-right">
+          <div class="header-socials">
+            <a href="#" aria-label="Facebook" class="social-link" title="Facebook">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            </a>
+            <a href="#" aria-label="Twitter" class="social-link" title="Twitter">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+            </a>
+            <a href="#" aria-label="Instagram" class="social-link" title="Instagram">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678a6.162 6.162 0 100 12.324 6.162 6.162 0 100-12.324zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405a1.441 1.441 0 11-2.882 0 1.441 1.441 0 012.882 0z"/></svg>
+            </a>
+          </div>
+          <div class="header-phone">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/>
+            </svg>
+            <span>{content.phone}</span>
+          </div>
+          <span class="header-contact-label">Contacte con nosotros</span>
+        </div>
+      </div>
+    </div>
+    <!-- Fila inferior: menú de navegación (fondo gris claro como la web original) -->
+    <div class="header-bottom">
+      <div class="container">
+        <nav class="menu" id="farmacia-menu" aria-label="Navegación principal">
+          {navLinks.map((link) => (
+            <a href={link.href}>{link.label}</a>
+          ))}
+        </nav>
+        <button class="hamburger" id="farmacia-hamburger" aria-label="Abrir menú">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== HERO SLIDER (replicando Revolution Slider) ===== -->
+    <section id="inicio" class="hero-slider" aria-label="Presentación">
+      <div class="slider-track" id="hero-track">
+        {heroSlides.map((slide, i) => (
+          <div class={`slider-slide ${i === 0 ? 'active' : ''}`} data-index={i}>
+            <img src={slide.image} alt="" class="slide-bg" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+            <div class="slide-overlay"></div>
+            <div class="slide-content container">
+              {slide.badge && <span class="slide-badge">{slide.badge}</span>}
+              <h1 class="slide-title">{slide.title}</h1>
+              <p class="slide-subtitle">{slide.subtitle}</p>
+              <div class="slide-ctas">
+                <a href="#contacto" class="btn btn-primary btn-lg">{content.ctaPrimary}</a>
+                <a href="#servicios" class="btn btn-outline-light btn-lg">{content.ctaSecondary}</a>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <!-- Controles del slider -->
+      <button class="slider-arrow slider-prev" id="hero-prev" aria-label="Anterior">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+      </button>
+      <button class="slider-arrow slider-next" id="hero-next" aria-label="Siguiente">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+      </button>
+      <!-- Bullets -->
+      <div class="slider-bullets" id="hero-bullets">
+        {heroSlides.map((_, i) => (
+          <button class={`slider-bullet ${i === 0 ? 'active' : ''}`} data-index={i} aria-label={`Slide ${i + 1}`}></button>
+        ))}
+      </div>
+    </section>
+
+    <!-- ===== "NOS PREOCUPAMOS POR TI" (fondo gris como la web original) ===== -->
+    <section class="section-care">
+      <div class="container">
+        <h2 class="care-title"><em>Nos preocupamos por ti</em></h2>
+      </div>
+    </section>
+
+    <!-- ===== QUICK CARDS (3 cards con imágenes) ===== -->
+    <section class="section section-white">
+      <div class="container">
+        <div class="quick-cards">
+          {quickCards.map((card) => (
+            <a href={card.href} class="quick-card">
+              <div class="quick-card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d={serviceIcons[card.icon] || serviceIcons.atencion}/>
+                </svg>
+              </div>
+              <h3>{card.title}</h3>
+              <p>{card.desc}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PLAN / RECORRIDO ===== -->
+    <section id="plan" class="section section-plan">
+      <div class="container">
+        <div class="plan-head">
+          <span class="plan-kicker">Plan de atención</span>
+          <h2>Un recorrido claro para cuidarte sin vueltas</h2>
+          <p>
+            No solo vendemos productos: escuchamos, priorizamos y te acompañamos para que sepas qué hacer en cada paso.
+          </p>
+        </div>
+        <div class="plan-grid">
+          {carePlanSteps.map((step) => (
+            <article class="plan-card">
+              <span class="plan-number">{step.n}</span>
+              <h3>{step.title}</h3>
+              <p>{step.desc}</p>
+            </article>
+          ))}
+        </div>
+        <div class="plan-note">
+          <strong>¿No sabes por dónde empezar?</strong>
+          <span>Ven a mostrarnos tu duda o escríbenos por WhatsApp. Te orientamos y, si hace falta, te damos cita con el equipo especializado.</span>
+          <a href="#contacto" class="btn btn-primary">Pedir orientación</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PROMOCIONES (con slider) ===== -->
+    <section id="promociones" class="section section-gray">
+      <div class="container">
+        <div class="section-head">
+          <h2>PROMOCIONES</h2>
+          <div class="section-separator">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+          </div>
+        </div>
+        <div class="promo-slider" id="promo-slider">
+          {promociones.map((promo, i) => (
+            <div class={`promo-card ${i === 0 ? 'active' : ''}`} data-index={i}>
+              <img src={promo.image} alt={promo.title} loading="lazy" decoding="async" />
+              <div class="promo-info">
+                <h3>{promo.title}</h3>
+                <p>{promo.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div class="promo-bullets" id="promo-bullets">
+          {promociones.map((_, i) => (
+            <button class={`promo-bullet ${i === 0 ? 'active' : ''}`} data-index={i} aria-label={`Promoción ${i + 1}`}></button>
+          ))}
+        </div>
+        <div class="section-cta">
+          <a href="#contacto" class="btn btn-outline">Ver Promociones</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== NUESTROS SERVICIOS (grid de iconboxes como la web original) ===== -->
+    <section id="servicios" class="section section-white">
+      <div class="container">
+        <div class="section-head">
+          <h2>NUESTROS SERVICIOS</h2>
+          <div class="section-separator">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+          </div>
+        </div>
+        <!-- Primera fila: 3 servicios principales -->
+        <div class="services-grid services-grid-3">
+          {content.services.slice(0, 3).map((service, idx) => (
+            <article class="service-card">
+              <div class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d={serviceIcons[svcIconKeys[idx]] || serviceIcons.atencion}/>
+                </svg>
+              </div>
+              <h3>{service.title}</h3>
+              <p>{service.desc}</p>
+              {service.price && <span class="service-price">{service.price}</span>}
+            </article>
+          ))}
+        </div>
+        <!-- Separador -->
+        <div class="service-separator"></div>
+        <!-- Segunda fila: 4 servicios adicionales -->
+        <div class="services-grid services-grid-4">
+          {content.services.slice(3, 7).map((service, idx) => (
+            <article class="service-card">
+              <div class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d={serviceIcons[svcIconKeys[idx + 3]] || serviceIcons.atencion}/>
+                </svg>
+              </div>
+              <h3>{service.title}</h3>
+              <p>{service.desc}</p>
+              {service.price && <span class="service-price">{service.price}</span>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== "MÁS QUE UNA FARMACIA, TU ESPACIO DE SALUD" ===== -->
+    <section class="section section-gray">
+      <div class="container">
+        <h2 class="centered-title">Más que una farmacia, tu espacio de salud</h2>
+      </div>
+    </section>
+
+    <!-- ===== ABIERTO 12H (layout 2 columnas: fachada + horario) ===== -->
+    <section class="section-open">
+      <div class="open-grid">
+        <div class="open-image">
+          <img src="https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=800&q=80" alt={`Fachada ${content.businessName}`} loading="lazy" decoding="async" />
+        </div>
+        <div class="open-info">
+          <h2>Abierto 12H</h2>
+          <div class="open-hours-detail">
+            {(content.hours ?? []).map((row) => (
+              <p class="open-hours-row">
+                <strong>{row.day}</strong> de {row.time}
+              </p>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== "NOS PREOCUPAMOS POR TI" (layout 2 columnas: imagen + texto) ===== -->
+    <section class="section-open section-open-reverse">
+      <div class="open-grid">
+        <div class="open-image">
+          <img src="https://images.unsplash.com/photo-1576602976047-174e57a47881?auto=format&fit=crop&w=800&q=80" alt={`Interior ${content.businessName}`} loading="lazy" decoding="async" />
+        </div>
+        <div class="open-info">
+          <h3>Nos preocupamos por ti</h3>
+          <p>Tenemos una clara vocación de servicio, con un alto nivel de profesionalidad</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CONTADORES (100% stats) ===== -->
+    <section class="section section-alt-counters">
+      <div class="container">
+        <div class="counters-grid">
+          {counters.map((counter) => (
+            <div class="counter-card">
+              <div class="counter-value">
+                <span class="counter-number">{counter.value}</span>
+                <span class="counter-suffix">{counter.suffix}</span>
+              </div>
+              <h4 class="counter-label">{counter.label}</h4>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SOBRE NOSOTROS (fondo parallax + overlay oscuro) ===== -->
+    <section id="farmacia" class="section-about-parallax">
+      <div class="parallax-bg" style="background-image: url(https://images.unsplash.com/photo-1631549916768-4119b2e5f926?auto=format&fit=crop&w=1920&q=80);"></div>
+      <div class="parallax-overlay"></div>
+      <div class="container parallax-content">
+        <div class="parallax-grid">
+          <div class="parallax-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
+            </svg>
+          </div>
+          <div class="parallax-text">
+            <h2>{content.businessName}</h2>
+            <div class="parallax-separator">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+            </div>
+            <p>{content.about}</p>
+            <a href="#contacto" class="btn btn-outline-light">SABER MÁS</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== NUESTRAS MARCAS (grid de logos) ===== -->
+    <section class="section section-white">
+      <div class="container">
+        <div class="section-head">
+          <h3>Nuestras marcas</h3>
+          <div class="section-separator">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+          </div>
+        </div>
+        <div class="brands-grid">
+          {brandNames.map((brand) => (
+            <div class="brand-card">
+              <span class="brand-name-text">{brand}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FARMACIA ONLINE (action box) ===== -->
+    <section class="section-online">
+      <div class="container online-box">
+        <div class="online-text">
+          <h2>Haz tu compra desde nuestra farmacia Online</h2>
+        </div>
+        <div class="online-action">
+          <a href={waLink} target="_blank" rel="noopener" class="btn btn-white btn-lg">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"/></svg>
+            FARMACIA ONLINE
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== EQUIPO ===== -->
+    <section id="equipo" class="section section-gray">
+      <div class="container">
+        <div class="section-head">
+          <h2>Nuestro equipo</h2>
+          <div class="section-separator">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+          </div>
+          <p>Profesionales apasionados por tu salud</p>
+        </div>
+        <div class="team-photo-wrapper">
+          <img
+            src={(content.galleryImages ?? [])[0]}
+            alt={`Equipo de ${content.businessName}`}
+            loading="lazy"
+            decoding="async"
+            class="team-photo"
+          />
+          <div class="team-names">
+            {professionals.slice(0, 4).map((name, i) => (
+              <div class="team-name-card">
+                <strong>{name}</strong>
+                <span>{i === 0 ? content.ownerRole : 'Especialista'}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TESTIMONIOS ===== -->
+    <section id="opiniones" class="section section-white">
+      <div class="container">
+        <div class="section-head">
+          <h2>Lo que dicen nuestros clientes</h2>
+          <div class="section-separator">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+          </div>
+        </div>
+        <div class="testimonials-grid">
+          {(content.testimonials ?? []).map((t) => (
+            <figure class="testimonial-card">
+              <div class="testimonial-stars" aria-label="5 estrellas">★★★★★</div>
+              <blockquote>«{t.text}»</blockquote>
+              <figcaption>
+                <strong>{t.author}</strong>
+                <span>{t.meta}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section class="section section-gray">
+      <div class="container container-narrow">
+        <div class="section-head">
+          <h2>Preguntas frecuentes</h2>
+          <div class="section-separator">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+          </div>
+        </div>
+        <div class="faq-list">
+          {(content.faq ?? []).map((item) => (
+            <details class="faq-item">
+              <summary>
+                <span>{item.q}</span>
+                <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                </svg>
+              </summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== BLOG ===== -->
+    <section id="blog" class="section section-white">
+      <div class="container">
+        <div class="section-head">
+          <h2>Consejos de salud y bienestar</h2>
+          <div class="section-separator">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+          </div>
+        </div>
+        <div class="blog-grid">
+          {(content.posts ?? []).map((post) => (
+            <article class="blog-card">
+              <div class="blog-img-wrap">
+                <img src={post.image} alt={post.title} loading="lazy" decoding="async" />
+                <span class="blog-category">{post.category}</span>
+              </div>
+              <div class="blog-body">
+                <div class="blog-meta">
+                  <span>{post.date}</span>
+                  <span>·</span>
+                  <span>{post.readTime} de lectura</span>
+                </div>
+                <h3>{post.title}</h3>
+                <p>{post.excerpt}</p>
+                <span class="blog-link">Leer más →</span>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HORARIO + UBICACIÓN ===== -->
+    <section class="section section-gray">
+      <div class="container">
+        <div class="location-grid">
+          <div class="location-card">
+            <h2>Horario</h2>
+            <ul class="hours-list">
+              {(content.hours ?? []).map((row) => (
+                <li>
+                  <span class="hours-day">{row.day}</span>
+                  <span class="hours-time">{row.time}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="location-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              Abierto 12 horas ininterrumpidas de lunes a viernes
+            </div>
+          </div>
+          <div class="location-card">
+            <h2>Dónde estamos</h2>
+            <p class="location-address">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
+              </svg>
+              {content.address} · {content.city}
+            </p>
+            <div class="map-placeholder">
+              <iframe
+                title={`Ubicación ${content.businessName}`}
+                src={`https://www.google.com/maps?q=${mapQuery}&output=embed`}
+                class="map-iframe"
+                allowfullscreen
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+            </div>
+            <a href={`https://www.google.com/maps?q=${mapQuery}`} target="_blank" rel="noopener" class="btn btn-outline">Cómo llegar</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CONTACTO ===== -->
+    <section id="contacto" class="section section-white">
+      <div class="container">
+        <div class="contact-grid">
+          <div class="contact-info">
+            <h2>¿Hablamos?</h2>
+            <p class="contact-intro">Déjanos un mensaje y te respondemos en menos de 24 h. También puedes escribirnos directamente por WhatsApp o llamarnos.</p>
+            <div class="contact-links">
+              <a href={`tel:${content.phone.replace(/\s/g, '')}`} class="contact-link-item">
+                <span class="contact-link-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/>
+                  </svg>
+                </span>
+                <div>
+                  <span class="contact-link-label">Llámanos</span>
+                  <span class="contact-link-value">{content.phone}</span>
+                </div>
+              </a>
+              <a href={`mailto:${content.email}`} class="contact-link-item">
+                <span class="contact-link-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/>
+                  </svg>
+                </span>
+                <div>
+                  <span class="contact-link-label">Escríbenos</span>
+                  <span class="contact-link-value">{content.email}</span>
+                </div>
+              </a>
+              <a href={waLink} target="_blank" rel="noopener" class="contact-link-item">
+                <span class="contact-link-icon wa-icon">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884"/>
+                  </svg>
+                </span>
+                <div>
+                  <span class="contact-link-label">WhatsApp</span>
+                  <span class="contact-link-value">Respuesta inmediata</span>
+                </div>
+              </a>
+            </div>
+          </div>
+          <div class="contact-form-wrap">
+            <h3>Escríbenos</h3>
+            <p>Te respondemos en menos de 24 h.</p>
+            <form class="contact-form" onsubmit="return (function(e){e.preventDefault();alert('Demo: el formulario no envía datos.');return false;})(arguments[0]);">
+              <input type="text" placeholder="Tu nombre" class="input-field" />
+              <input type="email" placeholder="tu@email.com" class="input-field" />
+              <input type="tel" placeholder="Tu teléfono" class="input-field" />
+              <textarea rows="3" placeholder="¿En qué podemos ayudarte?" class="input-field"></textarea>
+              <button type="submit" class="btn btn-primary btn-full">Enviar mensaje</button>
+              <p class="form-legal">Al enviar aceptas nuestra política de privacidad.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CTA FINAL ===== -->
+    <section class="cta-final">
+      <div class="container cta-final-content">
+        <h2>¿Empezamos a cuidarte?</h2>
+        <p>Ven a conocernos o escríbenos por WhatsApp. Estamos aquí para hacerte la vida más fácil y bonita.</p>
+        <div class="cta-final-btns">
+          <a href="#contacto" class="btn btn-white btn-lg">{content.ctaPrimary}</a>
+          <a href={waLink} target="_blank" rel="noopener" class="btn btn-outline-light btn-lg">Escríbenos por WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== FOOTER (4 columnas como la web original) ===== -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <span class="footer-logo">{content.businessName}</span>
+        <p>Tu farmacia, buscamos la excelencia para ti. Estamos pendientes de tu salud y queremos hacerte la vida más fácil.</p>
+      </div>
+      <div class="footer-links-col">
+        <h4>{content.businessName}</h4>
+        <p>Tu espacio de salud, nutrición y belleza. Atención farmacéutica personalizada con vocación de excelencia.</p>
+      </div>
+      <div class="footer-socials-col">
+        <h4>Síguenos en:</h4>
+        <div class="footer-socials">
+          <a href="#" aria-label="Facebook" class="footer-social-link">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          </a>
+          <a href="#" aria-label="Twitter" class="footer-social-link">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+          </a>
+          <a href="#" aria-label="Instagram" class="footer-social-link">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678a6.162 6.162 0 100 12.324 6.162 6.162 0 100-12.324zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405a1.441 1.441 0 11-2.882 0 1.441 1.441 0 012.882 0z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="footer-contact-col">
+        <h4>Contactos</h4>
+        <div class="footer-contact-items">
+          <span>{content.address} · {content.city}</span>
+          <span>{content.phone}</span>
+          <a href={`mailto:${content.email}`}>{content.email}</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; {year} {content.businessName}. Todos los derechos reservados.</span>
+      <span>Demo de ejemplo · Aviso legal · Privacidad · Cookies</span>
+    </div>
+  </footer>
+
+  <!-- ===== BOTÓN FLOTANTE WHATSAPP ===== -->
+  <a
+    href={waLink}
+    target="_blank"
+    rel="noopener"
+    aria-label="Escríbenos por WhatsApp"
+    class="wa-float"
+  >
+    <span class="wa-ping"></span>
+    <svg class="wa-svg" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884"/>
+    </svg>
+  </a>
+</div>
+
+<script>
+  (function () {
+    var root = document.querySelector('.farmacia-site');
+    if (!root) return;
+    var menu = root.querySelector('#farmacia-menu');
+    var hamburger = root.querySelector('#farmacia-hamburger');
+    if (hamburger) {
+      hamburger.addEventListener('click', function () {
+        if (menu) menu.classList.toggle('open');
+        if (hamburger) hamburger.classList.toggle('open');
+      });
+    }
+    root.querySelectorAll('.menu a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        if (menu) menu.classList.remove('open');
+        if (hamburger) hamburger.classList.remove('open');
+      });
+    });
+    document.addEventListener('click', function (e) {
+      var target = e.target as HTMLElement | null;
+      if (menu && menu.classList.contains('open') && target && !target.closest('.topbar')) {
+        menu.classList.remove('open');
+        if (hamburger) hamburger.classList.remove('open');
+      }
+    });
+    var slides = root.querySelectorAll('.slider-slide');
+    var bullets = root.querySelectorAll('.slider-bullet');
+    var prevBtn = root.querySelector('#hero-prev');
+    var nextBtn = root.querySelector('#hero-next');
+    var currentSlide = 0;
+    var heroInterval: ReturnType<typeof setInterval> | null = null;
+    function goToSlide(index: number) {
+      slides.forEach(function (s) { s.classList.remove('active'); });
+      bullets.forEach(function (b) { b.classList.remove('active'); });
+      var i = ((index % slides.length) + slides.length) % slides.length;
+      slides[i].classList.add('active');
+      bullets[i].classList.add('active');
+      currentSlide = i;
+    }
+    function nextSlide() { goToSlide(currentSlide + 1); }
+    function prevSlide() { goToSlide(currentSlide - 1); }
+    if (prevBtn) prevBtn.addEventListener('click', function () { prevSlide(); resetHeroAutoplay(); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { nextSlide(); resetHeroAutoplay(); });
+    bullets.forEach(function (b) {
+      b.addEventListener('click', function () {
+        goToSlide(parseInt(b.getAttribute('data-index') || '0'));
+        resetHeroAutoplay();
+      });
+    });
+    function startHeroAutoplay() { heroInterval = setInterval(nextSlide, 5000); }
+    function resetHeroAutoplay() { if (heroInterval) clearInterval(heroInterval); startHeroAutoplay(); }
+    if (slides.length > 1) startHeroAutoplay();
+    var promoSlides = root.querySelectorAll('.promo-card');
+    var promoBullets = root.querySelectorAll('.promo-bullet');
+    var currentPromo = 0;
+    var promoInterval: ReturnType<typeof setInterval> | null = null;
+    function goToPromo(index: number) {
+      promoSlides.forEach(function (s) { s.classList.remove('active'); });
+      promoBullets.forEach(function (b) { b.classList.remove('active'); });
+      var i = ((index % promoSlides.length) + promoSlides.length) % promoSlides.length;
+      promoSlides[i].classList.add('active');
+      promoBullets[i].classList.add('active');
+      currentPromo = i;
+    }
+    promoBullets.forEach(function (b) {
+      b.addEventListener('click', function () {
+        goToPromo(parseInt(b.getAttribute('data-index') || '0'));
+        resetPromoAutoplay();
+      });
+    });
+    function startPromoAutoplay() { promoInterval = setInterval(function () { goToPromo(currentPromo + 1); }, 3000); }
+    function resetPromoAutoplay() { if (promoInterval) clearInterval(promoInterval); startPromoAutoplay(); }
+    if (promoSlides.length > 1) startPromoAutoplay();
+  })();
+</script>
+
+<style>
+  .farmacia-site {
+    --primary: var(--accent);
+    --primary-dark: var(--cta);
+    --secondary: var(--gold);
+    --ink: var(--text);
+    --muted: var(--soft);
+    --white: var(--surface);
+    --line: var(--border);
+    --gray-light: #e8e9eb;
+    --gray-lighter: #f2f3f5;
+    --text-gray: #434955;
+    --text-muted-gray: #676f7c;
+    --shadow-sm: 0 2px 12px rgba(15, 30, 51, 0.06);
+    --shadow: 0 24px 70px rgba(15, 30, 51, 0.12);
+    --shadow-lg: 0 32px 80px rgba(15, 30, 51, 0.16);
+    --radius: 24px;
+    --radius-sm: 16px;
+    --max: 1200px;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+    scroll-behavior: smooth;
+  }
+  .farmacia-site * { box-sizing: border-box; }
+  .farmacia-site a { color: inherit; text-decoration: none; }
+  .farmacia-site img { max-width: 100%; display: block; }
+  .farmacia-site button, .farmacia-site input, .farmacia-site textarea { font: inherit; }
+  .farmacia-site .container { width: min(var(--max), calc(100% - 32px)); margin-inline: auto; }
+  .farmacia-site .container-narrow { max-width: 820px; }
+
+  .farmacia-site .topbar { position: sticky; top: 0; z-index: 50; background: var(--white); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .farmacia-site .header-top { background: var(--white); border-bottom: 1px solid var(--gray-lighter); }
+  .farmacia-site .header-top-inner { display: flex; align-items: center; justify-content: space-between; min-height: 70px; gap: 16px; }
+  .farmacia-site .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 1.3rem; font-weight: 900; letter-spacing: -0.03em; color: var(--primary); }
+  .farmacia-site .brand-mark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: var(--white); box-shadow: 0 14px 30px var(--accent-alpha-28); }
+  .farmacia-site .brand-name { white-space: nowrap; }
+  @media (max-width: 480px) {
+    .farmacia-site .brand-name { white-space: normal; font-size: 1rem; }
+  }
+  .farmacia-site .header-top-right { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .farmacia-site .header-socials { display: flex; align-items: center; gap: 8px; }
+  .farmacia-site .social-link { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; color: var(--text-muted-gray); transition: color 0.2s, background 0.2s; }
+  .farmacia-site .social-link:hover { color: var(--primary); background: var(--accent-alpha); }
+  .farmacia-site .header-phone { display: flex; align-items: center; gap: 6px; color: var(--text-gray); font-weight: 700; font-size: 0.95rem; }
+  .farmacia-site .header-contact-label { font-size: 0.78rem; color: var(--text-muted-gray); font-weight: 600; }
+  .farmacia-site .header-bottom { background: var(--gray-lighter); }
+  .farmacia-site .header-bottom .container { display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
+  .farmacia-site .menu { display: flex; align-items: center; gap: 28px; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; }
+  .farmacia-site .menu a { color: var(--text-muted-gray); transition: color 0.2s; padding: 8px 0; }
+  .farmacia-site .menu a:hover { color: var(--primary); }
+  .farmacia-site .hamburger { display: none; flex-direction: column; gap: 5px; padding: 8px; border: 0; background: none; cursor: pointer; }
+  .farmacia-site .hamburger span { display: block; width: 24px; height: 2px; background: var(--text-gray); border-radius: 2px; transition: transform 0.25s, opacity 0.25s; }
+  .farmacia-site .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .farmacia-site .hamburger.open span:nth-child(2) { opacity: 0; }
+  .farmacia-site .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .farmacia-site .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; cursor: pointer; font-weight: 800; font-size: 0.88rem; letter-spacing: 0.04em; text-transform: uppercase; transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s; }
+  .farmacia-site .btn:hover { transform: translateY(-2px); }
+  .farmacia-site .btn-lg { min-height: 56px; padding: 0 32px; font-size: 0.95rem; }
+  .farmacia-site .btn-primary { color: var(--white); background: var(--primary); box-shadow: 0 16px 34px var(--accent-alpha-28); }
+  .farmacia-site .btn-primary:hover { background: var(--primary-dark); }
+  .farmacia-site .btn-outline { color: var(--primary); background: transparent; border: 2px solid var(--primary); }
+  .farmacia-site .btn-outline:hover { background: var(--accent-alpha); }
+  .farmacia-site .btn-outline-light { color: var(--white); background: transparent; border: 2px solid var(--surface-alpha-48); }
+  .farmacia-site .btn-outline-light:hover { background: var(--surface-alpha-14); border-color: var(--white); }
+  .farmacia-site .btn-white { color: var(--primary); background: var(--white); box-shadow: 0 16px 34px rgba(15, 30, 51, 0.14); }
+  .farmacia-site .btn-full { width: 100%; }
+
+  .farmacia-site .hero-slider { position: relative; overflow: hidden; height: 500px; max-height: 80vh; }
+  .farmacia-site .slider-track { position: relative; height: 100%; }
+  .farmacia-site .slider-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease; pointer-events: none; }
+  .farmacia-site .slider-slide.active { opacity: 1; pointer-events: auto; }
+  .farmacia-site .slide-bg { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+  .farmacia-site .slide-overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.25) 60%, rgba(0,0,0,0.1) 100%); }
+  .farmacia-site .slide-content { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; padding: 60px 0; z-index: 2; text-align: center; color: #fff; }
+  .farmacia-site .slide-badge { display: inline-block; padding: 6px 18px; border-radius: 999px; background: rgba(255,255,255,0.15); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.25); font-size: 0.82rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 16px; }
+  .farmacia-site .slide-title { margin: 0 0 12px; font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.08; letter-spacing: -0.04em; font-weight: 900; }
+  .farmacia-site .slide-subtitle { margin: 0 0 28px; font-size: 1.1rem; opacity: 0.9; }
+  .farmacia-site .slide-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+  .farmacia-site .slider-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 5; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(0,0,0,0.4); color: #fff; cursor: pointer; display: grid; place-items: center; transition: background 0.2s; }
+  .farmacia-site .slider-arrow:hover { background: rgba(0,0,0,0.6); }
+  .farmacia-site .slider-prev { left: 16px; }
+  .farmacia-site .slider-next { right: 16px; }
+  .farmacia-site .slider-bullets { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; gap: 10px; }
+  .farmacia-site .slider-bullet { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; background: transparent; cursor: pointer; transition: background 0.3s; padding: 0; }
+  .farmacia-site .slider-bullet.active { background: #fff; }
+
+  .farmacia-site .section { padding: 72px 0; }
+  .farmacia-site .section-white { background: var(--white); }
+  .farmacia-site .section-gray { background: var(--gray-light); }
+  .farmacia-site .section-alt-counters { background: var(--gray-lighter); }
+  .farmacia-site .section-head { max-width: 680px; margin: 0 auto 48px; text-align: center; }
+  .farmacia-site .section-head h2, .farmacia-site .section-head h3 { margin: 0 0 16px; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.15; letter-spacing: -0.03em; font-weight: 900; color: var(--text-gray); }
+  .farmacia-site .section-head p { margin: 0; color: var(--muted); font-size: 1rem; }
+  .farmacia-site .section-separator { display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--primary); margin-bottom: 8px; }
+  .farmacia-site .section-separator::before, .farmacia-site .section-separator::after { content: ''; width: 40px; height: 1px; background: var(--line); }
+  .farmacia-site .section-cta { text-align: center; margin-top: 32px; }
+
+  .farmacia-site .section-care { background: var(--gray-light); padding: 48px 0; text-align: center; }
+  .farmacia-site .care-title { margin: 0; font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 700; color: var(--text-gray); }
+
+  .farmacia-site .quick-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .farmacia-site .quick-card { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 36px 24px; border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--line); transition: transform 0.22s ease, box-shadow 0.22s ease; }
+  .farmacia-site .quick-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .farmacia-site .quick-card-icon { width: 64px; height: 64px; display: grid; place-items: center; margin-bottom: 16px; border-radius: 50%; background: var(--accent-alpha); color: var(--primary); }
+  .farmacia-site .quick-card-icon svg { width: 30px; height: 30px; }
+  .farmacia-site .quick-card h3 { margin: 0 0 8px; font-size: 1.1rem; font-weight: 800; color: var(--text-gray); }
+  .farmacia-site .quick-card p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+
+  .farmacia-site .section-plan { background: linear-gradient(135deg, var(--bg) 0%, var(--accent-alpha) 100%); }
+  .farmacia-site .plan-head { max-width: 720px; margin: 0 auto 42px; text-align: center; }
+  .farmacia-site .plan-kicker { display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px; padding: 6px 16px; border-radius: 999px; background: var(--accent-alpha); color: var(--primary); font-size: 0.78rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+  .farmacia-site .plan-head h2 { margin: 0 0 14px; color: var(--text-gray); font-size: clamp(1.8rem, 3.5vw, 2.8rem); line-height: 1.1; font-weight: 900; letter-spacing: -0.04em; }
+  .farmacia-site .plan-head p { margin: 0; color: var(--muted); font-size: 1.02rem; line-height: 1.65; }
+  .farmacia-site .plan-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .farmacia-site .plan-card { position: relative; padding: 30px 24px; border-radius: var(--radius-sm); background: var(--surface-alpha-96); border: 1px solid var(--line); box-shadow: var(--shadow-sm); overflow: hidden; }
+  .farmacia-site .plan-card::before { content: ''; position: absolute; inset: 0 auto auto 0; width: 100%; height: 4px; background: linear-gradient(90deg, var(--primary), var(--secondary)); }
+  .farmacia-site .plan-number { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-bottom: 18px; border-radius: 50%; background: var(--accent-alpha); color: var(--primary); font-size: 0.9rem; font-weight: 900; }
+  .farmacia-site .plan-card h3 { margin: 0 0 10px; color: var(--text-gray); font-size: 1.05rem; line-height: 1.25; font-weight: 900; letter-spacing: -0.03em; }
+  .farmacia-site .plan-card p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+  .farmacia-site .plan-note { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; margin-top: 28px; padding: 22px 24px; border-radius: var(--radius); background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+  .farmacia-site .plan-note strong { color: var(--text-gray); font-weight: 900; }
+  .farmacia-site .plan-note span { color: var(--muted); font-size: 0.95rem; line-height: 1.55; }
+
+  .farmacia-site .promo-slider { position: relative; overflow: hidden; border-radius: var(--radius-sm); aspect-ratio: 16 / 9; max-height: 450px; margin: 0 auto; max-width: 800px; }
+  .farmacia-site .promo-card { position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s ease; pointer-events: none; }
+  .farmacia-site .promo-card.active { opacity: 1; pointer-events: auto; }
+  .farmacia-site .promo-card img { width: 100%; height: 100%; object-fit: cover; }
+  .farmacia-site .promo-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 20px 24px; background: linear-gradient(transparent, rgba(0,0,0,0.7)); color: #fff; }
+  .farmacia-site .promo-info h3 { margin: 0 0 4px; font-size: 1.1rem; font-weight: 800; }
+  .farmacia-site .promo-info p { margin: 0; font-size: 0.9rem; opacity: 0.9; }
+  .farmacia-site .promo-bullets { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+  .farmacia-site .promo-bullet { width: 10px; height: 10px; border-radius: 50%; border: 0; background: var(--line); cursor: pointer; padding: 0; transition: background 0.3s; }
+  .farmacia-site .promo-bullet.active { background: var(--primary); }
+
+  .farmacia-site .services-grid { display: grid; gap: 20px; }
+  .farmacia-site .services-grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .farmacia-site .services-grid-4 { grid-template-columns: repeat(4, 1fr); }
+  .farmacia-site .service-separator { height: 32px; }
+  .farmacia-site .service-card { padding: 32px 24px; border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--line); text-align: center; transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s; }
+  .farmacia-site .service-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--accent-alpha-40); }
+  .farmacia-site .service-icon { width: 70px; height: 70px; display: grid; place-items: center; margin: 0 auto 16px; border-radius: 50%; background: var(--accent-alpha); color: var(--primary); }
+  .farmacia-site .service-icon svg { width: 34px; height: 34px; }
+  .farmacia-site .service-card:hover .service-icon { background: var(--primary); color: var(--white); }
+  .farmacia-site .service-card h3 { margin: 0 0 8px; font-size: 1.05rem; font-weight: 800; color: var(--text-gray); }
+  .farmacia-site .service-card p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+  .farmacia-site .service-price { display: inline-block; margin-top: 12px; padding: 5px 14px; border-radius: 999px; background: var(--accent-alpha); color: var(--primary); font-size: 0.8rem; font-weight: 800; }
+
+  .farmacia-site .centered-title { margin: 0; text-align: center; font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 900; color: var(--text-gray); }
+
+  .farmacia-site .section-open { overflow: hidden; }
+  .farmacia-site .open-grid { display: grid; grid-template-columns: 2fr 1fr; align-items: center; }
+  .farmacia-site .section-open-reverse .open-grid { grid-template-columns: 1fr 2fr; }
+  .farmacia-site .open-image img { width: 100%; height: 100%; object-fit: cover; min-height: 300px; }
+  .farmacia-site .open-info { padding: 48px 40px; text-align: center; }
+  .farmacia-site .open-info h2 { margin: 0 0 16px; font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 900; color: var(--text-gray); }
+  .farmacia-site .open-info h3 { margin: 0 0 12px; font-size: clamp(1.3rem, 2.5vw, 1.8rem); font-weight: 800; color: var(--text-gray); }
+  .farmacia-site .open-info p { margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.6; }
+  .farmacia-site .open-hours-detail { margin-top: 8px; }
+  .farmacia-site .open-hours-row { margin: 0 0 6px; font-size: 1rem; color: var(--text-gray); }
+
+  .farmacia-site .counters-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 48px 0; }
+  .farmacia-site .counter-card { text-align: center; padding: 24px; }
+  .farmacia-site .counter-value { font-family: Georgia, serif; font-size: 4rem; font-weight: 700; color: var(--primary); line-height: 1; margin-bottom: 8px; }
+  .farmacia-site .counter-suffix { font-size: 3rem; }
+  .farmacia-site .counter-label { margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--text-gray); text-transform: uppercase; letter-spacing: 0.04em; }
+
+  .farmacia-site .section-about-parallax { position: relative; overflow: hidden; isolation: isolate; }
+  .farmacia-site .parallax-bg { position: absolute; inset: 0; background-size: cover; background-position: center; background-attachment: fixed; z-index: -2; }
+  .farmacia-site .parallax-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.6); z-index: -1; }
+  .farmacia-site .parallax-content { padding: 80px 0; color: #fff; }
+  .farmacia-site .parallax-grid { display: grid; grid-template-columns: auto 1fr; gap: 40px; align-items: center; max-width: 800px; margin: 0 auto; }
+  .farmacia-site .parallax-icon { width: 120px; height: 120px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,0.1); color: var(--secondary); }
+  .farmacia-site .parallax-icon svg { width: 60px; height: 60px; }
+  .farmacia-site .parallax-text h2 { margin: 0 0 12px; font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 900; }
+  .farmacia-site .parallax-separator { color: var(--secondary); margin-bottom: 16px; }
+  .farmacia-site .parallax-text p { margin: 0 0 24px; font-size: 1rem; line-height: 1.7; opacity: 0.9; }
+
+  .farmacia-site .brands-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+  .farmacia-site .brand-card { aspect-ratio: 4 / 3; display: grid; place-items: center; padding: 16px; border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--line); transition: transform 0.2s, box-shadow 0.2s; }
+  .farmacia-site .brand-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+  .farmacia-site .brand-name-text { font-size: 0.8rem; font-weight: 700; color: var(--text-muted-gray); text-align: center; letter-spacing: 0.03em; }
+
+  .farmacia-site .section-online { background: var(--primary); color: #fff; }
+  .farmacia-site .online-box { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 40px 0; flex-wrap: wrap; }
+  .farmacia-site .online-text h2 { margin: 0; font-size: clamp(1.3rem, 2.5vw, 1.8rem); font-weight: 800; }
+  .farmacia-site .online-action .btn { font-size: 1rem; }
+
+  .farmacia-site .team-photo-wrapper { max-width: 800px; margin: 0 auto; }
+  .farmacia-site .team-photo { width: 100%; height: auto; max-height: 420px; object-fit: cover; border-radius: var(--radius); box-shadow: var(--shadow); }
+  .farmacia-site .team-names { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin-top: 28px; }
+  .farmacia-site .team-name-card { text-align: center; padding: 16px 24px; border-radius: var(--radius); background: var(--white); border: 1px solid var(--line); min-width: 160px; }
+  .farmacia-site .team-name-card strong { display: block; font-size: 1rem; font-weight: 800; color: var(--ink); }
+  .farmacia-site .team-name-card span { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+
+  .farmacia-site .testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .farmacia-site .testimonial-card { margin: 0; padding: 32px 28px; border-radius: var(--radius); background: var(--bg); border: 1px solid var(--line); display: flex; flex-direction: column; }
+  .farmacia-site .testimonial-stars { color: var(--secondary); letter-spacing: 3px; margin-bottom: 16px; font-size: 1.1rem; }
+  .farmacia-site .testimonial-card blockquote { margin: 0 0 20px; flex: 1; color: var(--ink); font-size: 1rem; line-height: 1.65; font-style: italic; }
+  .farmacia-site .testimonial-card figcaption { border-top: 1px solid var(--line); padding-top: 16px; }
+  .farmacia-site .testimonial-card strong { display: block; font-size: 0.95rem; font-weight: 800; }
+  .farmacia-site .testimonial-card span { display: block; color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+
+  .farmacia-site .faq-list { display: grid; gap: 12px; }
+  .farmacia-site .faq-item { border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--white); overflow: hidden; }
+  .farmacia-site .faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; cursor: pointer; font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; list-style: none; }
+  .farmacia-site .faq-item summary::-webkit-details-marker { display: none; }
+  .farmacia-site .faq-chevron { width: 20px; height: 20px; flex-shrink: 0; color: var(--secondary); transition: transform 0.25s ease; }
+  .farmacia-site .faq-item[open] .faq-chevron { transform: rotate(180deg); }
+  .farmacia-site .faq-item p { margin: 0; padding: 0 24px 20px; color: var(--muted); line-height: 1.65; }
+
+  .farmacia-site .blog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .farmacia-site .blog-card { border-radius: var(--radius); background: var(--white); border: 1px solid var(--line); overflow: hidden; transition: transform 0.22s ease, box-shadow 0.22s ease; }
+  .farmacia-site .blog-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .farmacia-site .blog-img-wrap { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--accent-alpha); }
+  .farmacia-site .blog-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+  .farmacia-site .blog-card:hover .blog-img-wrap img { transform: scale(1.05); }
+  .farmacia-site .blog-category { position: absolute; top: 14px; left: 14px; padding: 5px 12px; border-radius: 999px; background: var(--white); color: var(--primary); font-size: 0.75rem; font-weight: 800; box-shadow: var(--shadow-sm); }
+  .farmacia-site .blog-body { padding: 22px; }
+  .farmacia-site .blog-meta { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; }
+  .farmacia-site .blog-body h3 { margin: 0 0 8px; font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; }
+  .farmacia-site .blog-body p { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
+  .farmacia-site .blog-link { font-size: 0.88rem; font-weight: 800; color: var(--primary); }
+
+  .farmacia-site .location-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .farmacia-site .location-card { padding: 36px; border-radius: var(--radius); background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+  .farmacia-site .location-card h2 { margin: 0 0 20px; font-size: 1.5rem; font-weight: 900; letter-spacing: -0.03em; }
+  .farmacia-site .hours-list { list-style: none; margin: 0; padding: 0; }
+  .farmacia-site .hours-list li { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .farmacia-site .hours-list li:last-child { border-bottom: 0; }
+  .farmacia-site .hours-day { color: var(--muted); font-size: 0.95rem; }
+  .farmacia-site .hours-time { font-weight: 800; font-size: 0.95rem; }
+  .farmacia-site .location-note { display: flex; align-items: center; gap: 10px; margin-top: 20px; padding: 14px 18px; border-radius: 14px; background: var(--accent-alpha); color: var(--primary); font-size: 0.9rem; font-weight: 700; }
+  .farmacia-site .location-note svg { width: 20px; height: 20px; flex-shrink: 0; }
+  .farmacia-site .location-address { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+  .farmacia-site .location-address svg { width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px; color: var(--primary); }
+  .farmacia-site .map-placeholder { border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 18px; border: 1px solid var(--line); }
+  .farmacia-site .map-iframe { width: 100%; height: 280px; border: 0; display: block; }
+
+  .farmacia-site .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  .farmacia-site .contact-info h2 { margin: 0 0 14px; font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; letter-spacing: -0.04em; line-height: 1.08; }
+  .farmacia-site .contact-intro { margin: 0 0 28px; color: var(--muted); font-size: 1.02rem; line-height: 1.6; }
+  .farmacia-site .contact-links { display: grid; gap: 12px; }
+  .farmacia-site .contact-link-item { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--line); transition: border-color 0.2s, box-shadow 0.2s; }
+  .farmacia-site .contact-link-item:hover { border-color: var(--accent-alpha-40); box-shadow: var(--shadow-sm); }
+  .farmacia-site .contact-link-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; background: var(--accent-alpha); color: var(--primary); flex-shrink: 0; }
+  .farmacia-site .contact-link-icon svg { width: 22px; height: 22px; }
+  .farmacia-site .wa-icon { background: rgba(34, 197, 94, 0.12); color: #16a34a; }
+  .farmacia-site .contact-link-label { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+  .farmacia-site .contact-link-value { display: block; font-weight: 800; font-size: 0.95rem; }
+  .farmacia-site .contact-form-wrap { padding: 36px; border-radius: var(--radius); background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .farmacia-site .contact-form-wrap h3 { margin: 0 0 6px; font-size: 1.4rem; font-weight: 900; letter-spacing: -0.03em; }
+  .farmacia-site .contact-form-wrap > p { margin: 0 0 22px; color: var(--muted); font-size: 0.92rem; }
+  .farmacia-site .contact-form { display: grid; gap: 12px; }
+  .farmacia-site .input-field { width: 100%; min-height: 50px; padding: 0 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink); font-size: 0.95rem; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .farmacia-site .input-field::placeholder { color: var(--surface-alpha-48); }
+  .farmacia-site .input-field:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--accent-alpha); }
+  .farmacia-site textarea.input-field { padding: 14px 18px; resize: vertical; min-height: 100px; }
+  .farmacia-site .form-legal { margin: 8px 0 0; text-align: center; font-size: 0.78rem; color: var(--muted); }
+
+  .farmacia-site .cta-final { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: var(--white); }
+  .farmacia-site .cta-final-content { padding: 72px 0; text-align: center; }
+  .farmacia-site .cta-final h2 { margin: 0 0 14px; font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; letter-spacing: -0.04em; line-height: 1.08; }
+  .farmacia-site .cta-final p { margin: 0 auto 32px; max-width: 560px; opacity: 0.88; font-size: 1.05rem; line-height: 1.6; }
+  .farmacia-site .cta-final-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+
+  .farmacia-site .footer { padding: 56px 0 28px; background: var(--ink); color: var(--surface-alpha-70); }
+  .farmacia-site .footer-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 32px; align-items: start; }
+  .farmacia-site .footer h4 { margin: 0 0 14px; color: var(--white); font-size: 0.95rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; }
+  .farmacia-site .footer-logo { display: block; margin-bottom: 12px; color: var(--secondary); font-size: 1.2rem; font-weight: 900; letter-spacing: -0.03em; }
+  .farmacia-site .footer-brand p { margin: 0; font-size: 0.9rem; line-height: 1.6; }
+  .farmacia-site .footer-links-col p { margin: 0; font-size: 0.9rem; line-height: 1.6; }
+  .farmacia-site .footer-socials { display: flex; gap: 10px; }
+  .farmacia-site .footer-social-link { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; border: 2px solid var(--surface-alpha-28); color: var(--surface-alpha-70); transition: color 0.2s, border-color 0.2s; }
+  .farmacia-site .footer-social-link:hover { color: var(--white); border-color: var(--white); }
+  .farmacia-site .footer-contact-items { display: grid; gap: 8px; }
+  .farmacia-site .footer-contact-items span, .farmacia-site .footer-contact-items a { font-size: 0.9rem; color: var(--surface-alpha-70); }
+  .farmacia-site .footer-contact-items a:hover { color: var(--white); }
+  .farmacia-site .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--surface-alpha-20); font-size: 0.82rem; }
+
+  .farmacia-site .wa-float { position: fixed; bottom: 24px; right: 24px; z-index: 40; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: #22c55e; color: #fff; box-shadow: 0 8px 32px rgba(34, 197, 94, 0.4); transition: transform 0.2s ease, background 0.2s ease; }
+  .farmacia-site .wa-float:hover { transform: scale(1.1); background: #16a34a; }
+  .farmacia-site .wa-ping { position: absolute; display: inline-flex; width: 100%; height: 100%; border-radius: 50%; background: #22c55e; opacity: 0.4; animation: wa-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+  @keyframes wa-ping { 75%, 100% { transform: scale(1.8); opacity: 0; } }
+  .farmacia-site .wa-svg { position: relative; width: 28px; height: 28px; }
+
+  @media (max-width: 1024px) {
+    .farmacia-site .services-grid-3, .farmacia-site .services-grid-4, .farmacia-site .quick-cards, .farmacia-site .plan-grid, .farmacia-site .testimonials-grid, .farmacia-site .blog-grid { grid-template-columns: repeat(2, 1fr); }
+    .farmacia-site .brands-grid { grid-template-columns: repeat(3, 1fr); }
+    .farmacia-site .footer-grid { grid-template-columns: 1fr 1fr; }
+    .farmacia-site .contact-grid { grid-template-columns: 1fr; }
+    .farmacia-site .location-grid { grid-template-columns: 1fr; }
+    .farmacia-site .open-grid, .farmacia-site .section-open-reverse .open-grid { grid-template-columns: 1fr; }
+    .farmacia-site .parallax-grid { grid-template-columns: 1fr; text-align: center; }
+    .farmacia-site .parallax-icon { margin: 0 auto; }
+    .farmacia-site .counters-grid { grid-template-columns: repeat(3, 1fr); }
+    .farmacia-site .plan-note { grid-template-columns: 1fr; text-align: center; }
+    .farmacia-site .plan-note .btn { justify-self: center; }
+    .farmacia-site .hamburger { display: flex; }
+    .farmacia-site .menu { position: absolute; top: 100%; left: 16px; right: 16px; padding: 20px; border-radius: var(--radius-sm); display: none; flex-direction: column; align-items: flex-start; background: var(--surface-alpha-96); backdrop-filter: blur(18px); box-shadow: var(--shadow-lg); border: 1px solid var(--line); }
+    .farmacia-site .menu.open { display: flex; }
+    .farmacia-site .hero-slider { height: 400px; }
+  }
+
+  @media (max-width: 768px) {
+    .farmacia-site .services-grid-3, .farmacia-site .services-grid-4, .farmacia-site .quick-cards, .farmacia-site .plan-grid, .farmacia-site .testimonials-grid, .farmacia-site .blog-grid { grid-template-columns: 1fr; }
+    .farmacia-site .brands-grid { grid-template-columns: repeat(2, 1fr); }
+    .farmacia-site .counters-grid { grid-template-columns: 1fr; }
+    .farmacia-site .footer-grid { grid-template-columns: 1fr; }
+    .farmacia-site .section { padding: 64px 0; }
+    .farmacia-site .hero-slider { height: 350px; }
+    .farmacia-site .slide-title { font-size: clamp(1.8rem, 8vw, 2.8rem); }
+    .farmacia-site .slide-ctas { flex-direction: column; }
+    .farmacia-site .slide-ctas .btn { width: 100%; justify-content: center; }
+    .farmacia-site .cta-final-content { padding: 48px 0; }
+    .farmacia-site .cta-final-btns { flex-direction: column; align-items: center; }
+    .farmacia-site .cta-final-btns .btn { width: 100%; max-width: 360px; justify-content: center; }
+    .farmacia-site .location-card, .farmacia-site .contact-form-wrap { padding: 24px; }
+    .farmacia-site .header-top-inner { flex-wrap: wrap; }
+    .farmacia-site .header-contact-label { display: none; }
+    .farmacia-site .online-box { flex-direction: column; text-align: center; }
+  }
+
+  @media (max-width: 640px) {
+    .farmacia-site .container { width: min(100% - 22px, var(--max)); }
+    .farmacia-site .brand { font-size: 1.15rem; }
+    .farmacia-site .brand-mark { width: 38px; height: 38px; }
+    .farmacia-site .hero-slider { height: 300px; }
+    .farmacia-site .footer-bottom { flex-direction: column; text-align: center; }
+    .farmacia-site .counter-value { font-size: 2.8rem; }
+    .farmacia-site .counter-suffix { font-size: 2rem; }
+  }
+</style>

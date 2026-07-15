@@ -1,0 +1,1721 @@
+---
+import type { ClientConfig } from '@/types/config';
+import type { Palette } from '@/data/palettes';
+
+export interface Props {
+  content: ClientConfig;
+  palette: Palette;
+}
+
+const { content, palette } = Astro.props;
+const { vars } = palette;
+
+function toRgba(hex: string, alpha: number) {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+const style =
+  `--bg:${vars.bg};` +
+  `--surface:${vars.surface};` +
+  `--text:${vars.text};` +
+  `--soft:${vars.soft};` +
+  `--accent:${vars.accent};` +
+  `--gold:${vars.gold};` +
+  `--cta:${vars.cta};` +
+  `--border:${vars.border};` +
+  `--accent-alpha:${toRgba(vars.accent, 0.12)};` +
+  `--accent-alpha-20:${toRgba(vars.accent, 0.2)};` +
+  `--accent-alpha-28:${toRgba(vars.accent, 0.28)};` +
+  `--accent-alpha-40:${toRgba(vars.accent, 0.4)};` +
+  `--gold-alpha:${toRgba(vars.gold, 0.22)};` +
+  `--gold-alpha-30:${toRgba(vars.gold, 0.3)};` +
+  `--bg-alpha-86:${toRgba(vars.bg, 0.86)};` +
+  `--bg-alpha-90:${toRgba(vars.bg, 0.9)};` +
+  `--bg-alpha-95:${toRgba(vars.bg, 0.95)};` +
+  `--surface-alpha-08:${toRgba(vars.surface, 0.08)};` +
+  `--surface-alpha-14:${toRgba(vars.surface, 0.14)};` +
+  `--surface-alpha-20:${toRgba(vars.surface, 0.2)};` +
+  `--surface-alpha-28:${toRgba(vars.surface, 0.28)};` +
+  `--surface-alpha-48:${toRgba(vars.surface, 0.48)};` +
+  `--surface-alpha-60:${toRgba(vars.surface, 0.6)};` +
+  `--surface-alpha-70:${toRgba(vars.surface, 0.7)};` +
+  `--surface-alpha-78:${toRgba(vars.surface, 0.78)};` +
+  `--surface-alpha-86:${toRgba(vars.surface, 0.86)};` +
+  `--surface-alpha-88:${toRgba(vars.surface, 0.88)};` +
+  `--surface-alpha-96:${toRgba(vars.surface, 0.96)};` +
+  `--text-alpha-08:${toRgba(vars.text, 0.08)};` +
+  `--text-alpha-12:${toRgba(vars.text, 0.12)};` +
+  `--text-alpha-70:${toRgba(vars.text, 0.7)};` +
+  `--text-alpha-90:${toRgba(vars.text, 0.9)}`;
+
+const year = new Date().getFullYear();
+const waLink = `https://wa.me/${content.whatsapp}?text=Hola%2C%20me%20interesa%20pedir%20cita`;
+const mapQuery = encodeURIComponent(`${content.address} ${content.city}`);
+
+const navLinks = [
+  { label: 'Servicios', href: '#servicios' },
+  { label: 'Equipo', href: '#equipo' },
+  { label: 'Precios', href: '#precios' },
+  { label: 'Opiniones', href: '#opiniones' },
+  { label: 'Contacto', href: '#contacto' },
+];
+
+const professionals = content.professionals ?? [content.ownerName, 'Equipo disponible'];
+
+// Iconos SVG inline para servicios dentales (heroicons outline style)
+const serviceIcons = [
+  // Implantología – engranaje/diente
+  'M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z',
+  // Estética – estrella
+  'M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z',
+  // Blanqueamiento – sol/brillo
+  'M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z',
+  // Ortodoncia – brackets
+  'M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5',
+  // Periodoncia – escudo
+  'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z',
+  // Odontopediatría – corazón
+  'M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z',
+];
+
+// Iconos para "Por qué elegirnos"
+const whyIcons = [
+  'M9 12.75 11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z', // check-circle
+  'M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z', // sparkles
+  'M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z', // currency-euro
+];
+
+// Iconos del proceso (6 pasos)
+const processIcons = [
+  'M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z', // user (Examen)
+  'M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z', // mic (Escucha)
+  'M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5m.75-9l3-3 2.148 2.148A12.061 12.061 0 0116.5 7.605', // chart (Análisis)
+  'M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z', // calculator (Presupuesto)
+  'M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z', // sparkle (Tratamiento)
+  'M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z', // shield-check (Seguimiento)
+];
+
+const processSteps = [
+  { title: 'Examen', desc: 'Exploración bucodental completa con tecnología de diagnóstico avanzada.' },
+  { title: 'Escucha', desc: 'Entendemos tus expectativas, necesidades y cualquier inquietud que tengas.' },
+  { title: 'Análisis', desc: 'Estudiamos tu caso y diseñamos un plan de tratamiento personalizado.' },
+  { title: 'Presupuesto', desc: 'Te entregamos un presupuesto transparente, sin sorpresas ni letra pequeña.' },
+  { title: 'Tratamiento', desc: 'Ejecutamos el plan con precisión, materiales de alta calidad y máximo confort.' },
+  { title: 'Seguimiento', desc: 'Revisamos la evolución y te damos pautas para mantener tu sonrisa impecable.' },
+];
+
+// Precios destacados
+const featuredPrices = [
+  { title: 'Examen bucodental', price: 'desde 60€', desc: 'Revisión completa, diagnóstico y plan de tratamiento personalizado.' },
+  { title: 'Implantes dentales', price: 'desde 900€', desc: 'Técnicas All-on-4 y All-on-6. Prótesis fijas sobre implantes.' },
+  { title: 'Facetas de cerámica', price: 'desde 900€', desc: 'Carillas ultrafinas de porcelana. Diseño de sonrisa a medida.' },
+];
+
+// Hero background image (Unsplash dental clinic)
+const heroBg = 'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1920&q=80';
+---
+
+<div id="demo-root" class="odonto-site" style={style}>
+  <!-- ===== HEADER STICKY ===== -->
+  <header class="topbar" id="odonto-header">
+    <div class="container nav">
+      <a class="brand" href="#inicio" aria-label={`Inicio ${content.businessName}`}>
+        <span>{content.businessName}</span>
+      </a>
+
+      <nav class="menu" id="odonto-menu" aria-label="Navegación principal">
+        {navLinks.map((link) => (
+          <a href={link.href}>{link.label}</a>
+        ))}
+      </nav>
+
+      <div class="nav-actions">
+        <a href={waLink} target="_blank" rel="noopener" class="btn btn-outline desktop-only">WhatsApp</a>
+        <a href="#contacto" class="btn btn-primary desktop-only">{content.ctaPrimary}</a>
+        <button class="ghost-icon hamburger" id="odonto-hamburger" aria-label="Abrir menú">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== HERO ===== -->
+    <section id="inicio" class="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <img src={heroBg} alt="" class="hero-img" loading="eager" decoding="async" />
+        <div class="hero-overlay"></div>
+      </div>
+      <div class="container hero-content">
+        <span class="badge-premium">
+          <span class="badge-dot"></span>
+          {content.heroBadge}
+        </span>
+        <h1 class="hero-title">{content.tagline}</h1>
+        <p class="hero-sub">{content.heroSub}</p>
+        <div class="hero-ctas">
+          <a href="#contacto" class="btn btn-gold btn-lg">{content.ctaPrimary}</a>
+          <a href="#servicios" class="btn btn-outline-light btn-lg">{content.ctaSecondary}</a>
+        </div>
+        <div class="hero-highlights">
+          {(content.highlights ?? []).map((h) => (
+            <span class="highlight-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              {h}
+            </span>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== STATS ===== -->
+    <section class="stats-section" aria-label="Datos de la clínica">
+      <div class="container stats-grid">
+        {(content.stats ?? []).map((stat) => (
+          <div class="stat-card">
+            <strong class="stat-value">{stat.value}</strong>
+            <span class="stat-label">{stat.label}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- ===== SERVICIOS ===== -->
+    <section id="servicios" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Nuestros Servicios</p>
+          <h2>Una gama completa de tratamientos de alta calidad</h2>
+          <p>{content.servicesIntro}</p>
+        </div>
+        <div class="services-grid">
+          {(content.services ?? []).map((service, idx) => (
+            <article class="service-card">
+              <div class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d={serviceIcons[idx % serviceIcons.length]} />
+                </svg>
+              </div>
+              <h3>{service.title}</h3>
+              <p>{service.desc}</p>
+              {service.price && (
+                <span class="service-price">{service.price}</span>
+              )}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== POR QUÉ ELEGIRNOS ===== -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Por qué elegirnos</p>
+          <h2>Un enfoque diferente al cuidado de tu sonrisa</h2>
+        </div>
+        <div class="why-grid">
+          <div class="why-card">
+            <div class="why-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d={whyIcons[0]} />
+              </svg>
+            </div>
+            <h3>Atención integral</h3>
+            <p>El saber hacer y la profesionalidad de nuestro equipo te permiten realizar todos los tratamientos dentales en un mismo lugar, desde la prevención hasta la estética más avanzada.</p>
+          </div>
+          <div class="why-card">
+            <div class="why-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d={whyIcons[1]} />
+              </svg>
+            </div>
+            <h3>Tecnología de vanguardia</h3>
+            <p>Equipamiento de última generación para diagnóstico por imagen, planificación digital y tratamientos mínimamente invasivos con resultados predecibles.</p>
+          </div>
+          <div class="why-card">
+            <div class="why-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d={whyIcons[2]} />
+              </svg>
+            </div>
+            <h3>Precios transparentes</h3>
+            <p>Presupuestos claros y detallados antes de empezar. Sin sorpresas, sin letra pequeña. Te explicamos cada paso y su coste para que decidas con total tranquilidad.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PROCESO (6 pasos) ===== -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Cómo trabajamos</p>
+          <h2>Tu camino hacia una sonrisa perfecta</h2>
+          <p>Un proceso claro y transparente, desde la primera visita hasta el seguimiento posterior.</p>
+        </div>
+        <div class="process-grid">
+          {processSteps.map((step, i) => (
+            <div class="process-card">
+              <span class="process-num">{String(i + 1).padStart(2, '0')}</span>
+              <div class="process-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d={processIcons[i]} />
+                </svg>
+              </div>
+              <h3>{step.title}</h3>
+              <p>{step.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== EQUIPO ===== -->
+    <section id="equipo" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Nuestro equipo</p>
+          <h2>Profesionales apasionados por tu sonrisa</h2>
+          <p>Cirujanos dentistas y asistentes experimentados, comprometidos con la excelencia y el trato humano.</p>
+        </div>
+        <div class="team-grid">
+          {professionals.slice(0, 4).map((name, i) => (
+            <div class="team-card">
+              <div class="team-avatar">
+                {content.galleryImages[i] ? (
+                  <img src={content.galleryImages[i]} alt={name} loading="lazy" decoding="async" />
+                ) : (
+                  <span class="team-initial">{name.charAt(0)}</span>
+                )}
+              </div>
+              <h3>{name}</h3>
+              <p>{i === 0 ? content.ownerRole : 'Especialista'}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PRECIOS DESTACADOS ===== -->
+    <section id="precios" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Precios</p>
+          <h2>Tratamientos destacados</h2>
+          <p>Precios orientativos. Solicita tu presupuesto personalizado sin compromiso.</p>
+        </div>
+        <div class="prices-grid">
+          {featuredPrices.map((item) => (
+            <div class="price-card">
+              <span class="price-tag">{item.price}</span>
+              <h3>{item.title}</h3>
+              <p>{item.desc}</p>
+              <a href="#contacto" class="btn btn-outline">Solicitar presupuesto</a>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TESTIMONIOS ===== -->
+    <section id="opiniones" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Opiniones</p>
+          <h2>Lo que dicen nuestros pacientes</h2>
+        </div>
+        <div class="testimonials-grid">
+          {(content.testimonials ?? []).map((t) => (
+            <figure class="testimonial-card">
+              <div class="testimonial-stars" aria-label="5 estrellas">★★★★★</div>
+              <blockquote>«{t.text}»</blockquote>
+              <figcaption>
+                <strong>{t.author}</strong>
+                <span>{t.meta}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section class="section">
+      <div class="container container-narrow">
+        <div class="section-head">
+          <p class="eyebrow">FAQ</p>
+          <h2>Preguntas frecuentes</h2>
+        </div>
+        <div class="faq-list">
+          {(content.faq ?? []).map((item) => (
+            <details class="faq-item">
+              <summary>
+                <span>{item.q}</span>
+                <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                </svg>
+              </summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== BLOG ===== -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Blog</p>
+          <h2>Consejos para cuidar tu sonrisa</h2>
+        </div>
+        <div class="blog-grid">
+          {(content.posts ?? []).map((post) => (
+            <article class="blog-card">
+              <div class="blog-img-wrap">
+                <img src={post.image} alt={post.title} loading="lazy" decoding="async" />
+                <span class="blog-category">{post.category}</span>
+              </div>
+              <div class="blog-body">
+                <div class="blog-meta">
+                  <span>{post.date}</span>
+                  <span>·</span>
+                  <span>{post.readTime} de lectura</span>
+                </div>
+                <h3>{post.title}</h3>
+                <p>{post.excerpt}</p>
+                <span class="blog-link">Leer más →</span>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HORARIO + UBICACIÓN ===== -->
+    <section class="section">
+      <div class="container">
+        <div class="location-grid">
+          <div class="location-card">
+            <h2>Horario</h2>
+            <ul class="hours-list">
+              {(content.hours ?? []).map((row) => (
+                <li>
+                  <span class="hours-day">{row.day}</span>
+                  <span class="hours-time">{row.time}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="location-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              Pide cita y te confirmamos en menos de 24 h
+            </div>
+          </div>
+          <div class="location-card">
+            <h2>Dónde estamos</h2>
+            <p class="location-address">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
+              </svg>
+              {content.address} · {content.city}
+            </p>
+            <div class="map-placeholder">
+              <iframe
+                title={`Ubicación ${content.businessName}`}
+                src={`https://www.google.com/maps?q=${mapQuery}&output=embed`}
+                class="map-iframe"
+                allowfullscreen
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+            </div>
+            <a href={`https://www.google.com/maps?q=${mapQuery}`} target="_blank" rel="noopener" class="btn btn-outline">Cómo llegar</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CONTACTO ===== -->
+    <section id="contacto" class="section section-alt">
+      <div class="container">
+        <div class="contact-grid">
+          <div class="contact-info">
+            <p class="eyebrow">Contacto</p>
+            <h2>¿Hablamos?</h2>
+            <p class="contact-intro">Déjanos un mensaje y te respondemos en menos de 24 h. También puedes escribirnos directamente por WhatsApp o llamarnos.</p>
+            <div class="contact-links">
+              <a href={`tel:${content.phone.replace(/\s/g, '')}`} class="contact-link-item">
+                <span class="contact-link-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/>
+                  </svg>
+                </span>
+                <div>
+                  <span class="contact-link-label">Llámanos</span>
+                  <span class="contact-link-value">{content.phone}</span>
+                </div>
+              </a>
+              <a href={`mailto:${content.email}`} class="contact-link-item">
+                <span class="contact-link-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/>
+                  </svg>
+                </span>
+                <div>
+                  <span class="contact-link-label">Escríbenos</span>
+                  <span class="contact-link-value">{content.email}</span>
+                </div>
+              </a>
+              <a href={waLink} target="_blank" rel="noopener" class="contact-link-item">
+                <span class="contact-link-icon wa-icon">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884"/>
+                  </svg>
+                </span>
+                <div>
+                  <span class="contact-link-label">WhatsApp</span>
+                  <span class="contact-link-value">Respuesta inmediata</span>
+                </div>
+              </a>
+            </div>
+          </div>
+          <div class="contact-form-wrap">
+            <h3>Escríbenos</h3>
+            <p>Te respondemos en menos de 24 h.</p>
+            <form class="contact-form" onsubmit="return (function(e){e.preventDefault();alert('Demo: el formulario no envía datos.');return false;})(arguments[0]);">
+              <input type="text" placeholder="Tu nombre" class="input-field" />
+              <input type="email" placeholder="tu@email.com" class="input-field" />
+              <input type="tel" placeholder="Tu teléfono" class="input-field" />
+              <textarea rows="3" placeholder="¿En qué podemos ayudarte?" class="input-field"></textarea>
+              <button type="submit" class="btn btn-gold btn-full">Enviar mensaje</button>
+              <p class="form-legal">Al enviar aceptas nuestra política de privacidad.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CTA FINAL ===== -->
+    <section class="cta-final">
+      <div class="container cta-final-content">
+        <h2>¿Listo para transformar tu sonrisa?</h2>
+        <p>Reserva tu cita hoy mismo. Sin compromiso y con la confianza de quienes ya cuentan con nosotros.</p>
+        <div class="cta-final-btns">
+          <a href="#contacto" class="btn btn-white btn-lg">{content.ctaPrimary}</a>
+          <a href={waLink} target="_blank" rel="noopener" class="btn btn-outline-light btn-lg">Escríbenos por WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <span class="footer-logo">{content.businessName}</span>
+        <p>Clínica dental premium especializada en estética e implantología. Transformamos sonrisas con tecnología de vanguardia y un trato humano excepcional.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Enlaces</h4>
+        {navLinks.map((link) => (
+          <a href={link.href}>{link.label}</a>
+        ))}
+      </div>
+      <div class="footer-contact">
+        <h4>Contacto</h4>
+        <span>{content.address}</span>
+        <span>{content.city}</span>
+        <a href={`tel:${content.phone.replace(/\s/g, '')}`}>{content.phone}</a>
+        <a href={`mailto:${content.email}`}>{content.email}</a>
+      </div>
+      <div class="footer-hours">
+        <h4>Horario</h4>
+        {(content.hours ?? []).map((h) => (
+          <span>{h.day}: {h.time}</span>
+        ))}
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; {year} {content.businessName}. Todos los derechos reservados.</span>
+      <span>Demo de ejemplo · Aviso legal · Privacidad · Cookies</span>
+    </div>
+  </footer>
+
+  <!-- ===== BOTÓN FLOTANTE WHATSAPP ===== -->
+  <a
+    href={waLink}
+    target="_blank"
+    rel="noopener"
+    aria-label="Escríbenos por WhatsApp"
+    class="wa-float"
+  >
+    <span class="wa-ping"></span>
+    <svg class="wa-svg" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884"/>
+    </svg>
+  </a>
+</div>
+
+<script>
+  (function () {
+    const root = document.querySelector('.odonto-site');
+    if (!root) return;
+    const menu = root.querySelector('#odonto-menu');
+    const hamburger = root.querySelector('#odonto-hamburger');
+
+    hamburger?.addEventListener('click', () => {
+      menu?.classList.toggle('open');
+    });
+
+    root.querySelectorAll('.menu a').forEach((link) => {
+      link.addEventListener('click', () => menu?.classList.remove('open'));
+    });
+
+    // Cerrar menú al hacer clic fuera
+    document.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement | null;
+      if (menu?.classList.contains('open') && target && !target.closest('.topbar')) {
+        menu.classList.remove('open');
+      }
+    });
+  })();
+</script>
+
+<style>
+  .odonto-site {
+    --primary: var(--accent);
+    --primary-dark: var(--cta);
+    --secondary: var(--gold);
+    --ink: var(--text);
+    --muted: var(--soft);
+    --white: var(--surface);
+    --line: var(--border);
+    --shadow-sm: 0 2px 12px rgba(15, 30, 51, 0.06);
+    --shadow: 0 24px 70px rgba(15, 30, 51, 0.12);
+    --shadow-lg: 0 32px 80px rgba(15, 30, 51, 0.16);
+    --radius: 24px;
+    --radius-sm: 16px;
+    --max: 1200px;
+
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+    scroll-behavior: smooth;
+  }
+
+  .odonto-site * { box-sizing: border-box; }
+  .odonto-site a { color: inherit; text-decoration: none; }
+  .odonto-site img { max-width: 100%; display: block; }
+  .odonto-site button,
+  .odonto-site input,
+  .odonto-site textarea { font: inherit; }
+
+  .odonto-site .container {
+    width: min(var(--max), calc(100% - 32px));
+    margin-inline: auto;
+  }
+  .odonto-site .container-narrow { max-width: 820px; }
+
+  /* ===== HEADER ===== */
+  .odonto-site .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg-alpha-95);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--surface-alpha-70);
+  }
+  .odonto-site .nav {
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .odonto-site .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.35rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    color: var(--primary);
+  }
+  .odonto-site .brand-mark {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: var(--white);
+    box-shadow: 0 14px 30px var(--accent-alpha-28);
+  }
+  .odonto-site .menu {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .odonto-site .menu a {
+    position: relative;
+    color: var(--ink);
+    opacity: 0.82;
+    transition: opacity 0.2s, color 0.2s;
+  }
+  .odonto-site .menu a:hover { opacity: 1; color: var(--primary); }
+  .odonto-site .menu a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -8px;
+    height: 3px;
+    border-radius: 20px;
+    background: var(--secondary);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+  }
+  .odonto-site .menu a:hover::after { transform: scaleX(1); }
+  .odonto-site .nav-actions { display: flex; align-items: center; gap: 12px; }
+  .odonto-site .ghost-icon {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 99px;
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: 0 10px 22px rgba(15, 30, 51, 0.07);
+    cursor: pointer;
+    font-size: 1.3rem;
+  }
+  .odonto-site .hamburger { display: none; }
+
+  /* ===== BUTTONS ===== */
+  .odonto-site .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 0.88rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s;
+  }
+  .odonto-site .btn:hover { transform: translateY(-2px); }
+  .odonto-site .btn-lg { min-height: 56px; padding: 0 32px; font-size: 0.95rem; }
+  .odonto-site .btn-primary {
+    color: var(--white);
+    background: var(--primary);
+    box-shadow: 0 16px 34px var(--accent-alpha-28);
+  }
+  .odonto-site .btn-primary:hover { background: var(--primary-dark); }
+  .odonto-site .btn-gold {
+    color: var(--white);
+    background: linear-gradient(135deg, var(--secondary), var(--primary-dark));
+    box-shadow: 0 18px 38px var(--gold-alpha-30);
+  }
+  .odonto-site .btn-gold:hover { box-shadow: 0 24px 48px var(--gold-alpha-30); }
+  .odonto-site .btn-outline {
+    color: var(--primary);
+    background: transparent;
+    border: 2px solid var(--primary);
+  }
+  .odonto-site .btn-outline:hover { background: var(--accent-alpha); }
+  .odonto-site .btn-outline-light {
+    color: var(--white);
+    background: transparent;
+    border: 2px solid var(--surface-alpha-48);
+  }
+  .odonto-site .btn-outline-light:hover { background: var(--surface-alpha-14); border-color: var(--white); }
+  .odonto-site .btn-white {
+    color: var(--primary);
+    background: var(--white);
+    box-shadow: 0 16px 34px rgba(15, 30, 51, 0.14);
+  }
+  .odonto-site .btn-full { width: 100%; }
+
+  /* ===== HERO ===== */
+  .odonto-site .hero {
+    position: relative;
+    min-height: calc(100vh - 80px);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .odonto-site .hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .odonto-site .hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+  }
+  .odonto-site .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(135deg, var(--text-alpha-90) 0%, var(--text-alpha-70) 40%, var(--text-alpha-12) 100%);
+  }
+  .odonto-site .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 80px 0;
+    max-width: 720px;
+  }
+  .odonto-site .badge-premium {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: var(--surface-alpha-14);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--surface-alpha-28);
+    color: var(--white);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .odonto-site .badge-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--secondary);
+    box-shadow: 0 0 12px var(--secondary);
+  }
+  .odonto-site .hero-title {
+    margin: 0 0 20px;
+    font-size: clamp(2.6rem, 6vw, 4.8rem);
+    line-height: 1.04;
+    letter-spacing: -0.05em;
+    color: var(--white);
+    font-weight: 900;
+  }
+  .odonto-site .hero-sub {
+    margin: 0 0 32px;
+    font-size: 1.15rem;
+    line-height: 1.65;
+    color: var(--surface-alpha-78);
+    max-width: 560px;
+  }
+  .odonto-site .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 36px;
+  }
+  .odonto-site .hero-highlights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .odonto-site .highlight-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--surface-alpha-86);
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+  .odonto-site .highlight-item svg {
+    color: var(--secondary);
+    flex-shrink: 0;
+  }
+
+  /* ===== SECTIONS ===== */
+  .odonto-site .section { padding: 96px 0; }
+  .odonto-site .section-alt { background: var(--surface); }
+  .odonto-site .section-head {
+    max-width: 680px;
+    margin: 0 auto 56px;
+    text-align: center;
+  }
+  .odonto-site .section-head h2 {
+    margin: 0 0 14px;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+    font-weight: 900;
+  }
+  .odonto-site .section-head p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1.05rem;
+  }
+  .odonto-site .eyebrow {
+    margin: 0 0 12px;
+    font-size: 0.8rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--secondary);
+  }
+
+  /* ===== STATS ===== */
+  .odonto-site .stats-section {
+    position: relative;
+    z-index: 3;
+    margin-top: -52px;
+  }
+  .odonto-site .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .odonto-site .stat-card {
+    padding: 28px 20px;
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--surface-alpha-88);
+    text-align: center;
+  }
+  .odonto-site .stat-value {
+    display: block;
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: var(--primary);
+  }
+  .odonto-site .stat-label {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  /* ===== SERVICES ===== */
+  .odonto-site .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .odonto-site .service-card {
+    padding: 32px 28px;
+    border-radius: var(--radius);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--line);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s;
+  }
+  .odonto-site .service-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow);
+    border-color: var(--accent-alpha-40);
+  }
+  .odonto-site .service-icon {
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 20px;
+    border-radius: 16px;
+    background: var(--accent-alpha);
+    color: var(--primary);
+  }
+  .odonto-site .service-icon svg {
+    width: 28px;
+    height: 28px;
+  }
+  .odonto-site .service-card:hover .service-icon {
+    background: var(--primary);
+    color: var(--white);
+  }
+  .odonto-site .service-card h3 {
+    margin: 0 0 8px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .odonto-site .service-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  .odonto-site .service-price {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--accent-alpha);
+    color: var(--primary);
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+
+  /* ===== WHY US ===== */
+  .odonto-site .why-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .odonto-site .why-card {
+    padding: 36px 30px;
+    border-radius: var(--radius);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    text-align: center;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+  }
+  .odonto-site .why-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+  }
+  .odonto-site .why-icon {
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-alpha-20), var(--gold-alpha));
+    color: var(--primary);
+  }
+  .odonto-site .why-icon svg {
+    width: 30px;
+    height: 30px;
+  }
+  .odonto-site .why-card h3 {
+    margin: 0 0 10px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .odonto-site .why-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  /* ===== PROCESS ===== */
+  .odonto-site .process-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .odonto-site .process-card {
+    position: relative;
+    padding: 32px 24px;
+    border-radius: var(--radius);
+    background: var(--white);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+  }
+  .odonto-site .process-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+  }
+  .odonto-site .process-num {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    font-size: 3rem;
+    font-weight: 950;
+    letter-spacing: -0.06em;
+    color: var(--text-alpha-08);
+    line-height: 1;
+  }
+  .odonto-site .process-icon {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 16px;
+    border-radius: 14px;
+    background: var(--accent-alpha);
+    color: var(--primary);
+  }
+  .odonto-site .process-icon svg {
+    width: 26px;
+    height: 26px;
+  }
+  .odonto-site .process-card h3 {
+    margin: 0 0 8px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .odonto-site .process-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  /* ===== TEAM ===== */
+  .odonto-site .team-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+  .odonto-site .team-card {
+    text-align: center;
+    padding: 24px 16px;
+    border-radius: var(--radius);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+  }
+  .odonto-site .team-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+  }
+  .odonto-site .team-avatar {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--accent-alpha-20), var(--gold-alpha));
+    display: grid;
+    place-items: center;
+  }
+  .odonto-site .team-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .odonto-site .team-initial {
+    font-size: 2.8rem;
+    font-weight: 900;
+    color: var(--primary);
+  }
+  .odonto-site .team-card h3 {
+    margin: 0 0 4px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .odonto-site .team-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  /* ===== PRICES ===== */
+  .odonto-site .prices-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .odonto-site .price-card {
+    padding: 36px 28px;
+    border-radius: var(--radius);
+    background: var(--white);
+    border: 2px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s;
+  }
+  .odonto-site .price-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--secondary);
+  }
+  .odonto-site .price-tag {
+    display: inline-block;
+    margin-bottom: 16px;
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: var(--white);
+    font-size: 1.3rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+  }
+  .odonto-site .price-card h3 {
+    margin: 0 0 10px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .odonto-site .price-card p {
+    margin: 0 0 20px;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  /* ===== TESTIMONIALS ===== */
+  .odonto-site .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .odonto-site .testimonial-card {
+    margin: 0;
+    padding: 32px 28px;
+    border-radius: var(--radius);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+  }
+  .odonto-site .testimonial-stars {
+    color: var(--secondary);
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+    font-size: 1.1rem;
+  }
+  .odonto-site .testimonial-card blockquote {
+    margin: 0 0 20px;
+    flex: 1;
+    color: var(--ink);
+    font-size: 1rem;
+    line-height: 1.65;
+    font-style: italic;
+  }
+  .odonto-site .testimonial-card figcaption {
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+  .odonto-site .testimonial-card strong {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 800;
+  }
+  .odonto-site .testimonial-card span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 2px;
+  }
+
+  /* ===== FAQ ===== */
+  .odonto-site .faq-list {
+    display: grid;
+    gap: 12px;
+  }
+  .odonto-site .faq-item {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--white);
+    overflow: hidden;
+  }
+  .odonto-site .faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    list-style: none;
+  }
+  .odonto-site .faq-item summary::-webkit-details-marker { display: none; }
+  .odonto-site .faq-chevron {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: var(--secondary);
+    transition: transform 0.25s ease;
+  }
+  .odonto-site .faq-item[open] .faq-chevron { transform: rotate(180deg); }
+  .odonto-site .faq-item p {
+    margin: 0;
+    padding: 0 24px 20px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  /* ===== BLOG ===== */
+  .odonto-site .blog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .odonto-site .blog-card {
+    border-radius: var(--radius);
+    background: var(--white);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+  }
+  .odonto-site .blog-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+  }
+  .odonto-site .blog-img-wrap {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--accent-alpha);
+  }
+  .odonto-site .blog-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+  .odonto-site .blog-card:hover .blog-img-wrap img { transform: scale(1.05); }
+  .odonto-site .blog-category {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--primary);
+    font-size: 0.75rem;
+    font-weight: 800;
+    box-shadow: var(--shadow-sm);
+  }
+  .odonto-site .blog-body {
+    padding: 22px;
+  }
+  .odonto-site .blog-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .odonto-site .blog-body h3 {
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+  }
+  .odonto-site .blog-body p {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+  .odonto-site .blog-link {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--primary);
+  }
+
+  /* ===== LOCATION ===== */
+  .odonto-site .location-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .odonto-site .location-card {
+    padding: 36px;
+    border-radius: var(--radius);
+    background: var(--white);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+  .odonto-site .location-card h2 {
+    margin: 0 0 20px;
+    font-size: 1.5rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+  }
+  .odonto-site .hours-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .odonto-site .hours-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .odonto-site .hours-list li:last-child { border-bottom: 0; }
+  .odonto-site .hours-day { color: var(--muted); font-size: 0.95rem; }
+  .odonto-site .hours-time { font-weight: 800; font-size: 0.95rem; }
+  .odonto-site .location-note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: var(--accent-alpha);
+    color: var(--primary);
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .odonto-site .location-note svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+  .odonto-site .location-address {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .odonto-site .location-address svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--primary);
+  }
+  .odonto-site .map-placeholder {
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin-bottom: 18px;
+    border: 1px solid var(--line);
+  }
+  .odonto-site .map-iframe {
+    width: 100%;
+    height: 280px;
+    border: 0;
+    display: block;
+  }
+
+  /* ===== CONTACT ===== */
+  .odonto-site .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+  .odonto-site .contact-info h2 {
+    margin: 0 0 14px;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1.08;
+  }
+  .odonto-site .contact-intro {
+    margin: 0 0 28px;
+    color: var(--muted);
+    font-size: 1.02rem;
+    line-height: 1.6;
+  }
+  .odonto-site .contact-links {
+    display: grid;
+    gap: 12px;
+  }
+  .odonto-site .contact-link-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .odonto-site .contact-link-item:hover {
+    border-color: var(--accent-alpha-40);
+    box-shadow: var(--shadow-sm);
+  }
+  .odonto-site .contact-link-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: var(--accent-alpha);
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+  .odonto-site .contact-link-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  .odonto-site .wa-icon {
+    background: rgba(34, 197, 94, 0.12);
+    color: #16a34a;
+  }
+  .odonto-site .contact-link-label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .odonto-site .contact-link-value {
+    display: block;
+    font-weight: 800;
+    font-size: 0.95rem;
+  }
+  .odonto-site .contact-form-wrap {
+    padding: 36px;
+    border-radius: var(--radius);
+    background: var(--white);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+  .odonto-site .contact-form-wrap h3 {
+    margin: 0 0 6px;
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+  }
+  .odonto-site .contact-form-wrap > p {
+    margin: 0 0 22px;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .odonto-site .contact-form {
+    display: grid;
+    gap: 12px;
+  }
+  .odonto-site .input-field {
+    width: 100%;
+    min-height: 50px;
+    padding: 0 18px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .odonto-site .input-field::placeholder { color: var(--surface-alpha-48); }
+  .odonto-site .input-field:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--accent-alpha);
+  }
+  .odonto-site textarea.input-field {
+    padding: 14px 18px;
+    resize: vertical;
+    min-height: 100px;
+  }
+  .odonto-site .form-legal {
+    margin: 8px 0 0;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  /* ===== CTA FINAL ===== */
+  .odonto-site .cta-final {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: var(--white);
+  }
+  .odonto-site .cta-final-content {
+    padding: 72px 0;
+    text-align: center;
+  }
+  .odonto-site .cta-final h2 {
+    margin: 0 0 14px;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1.08;
+  }
+  .odonto-site .cta-final p {
+    margin: 0 auto 32px;
+    max-width: 560px;
+    opacity: 0.88;
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+  .odonto-site .cta-final-btns {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  /* ===== FOOTER ===== */
+  .odonto-site .footer {
+    padding: 56px 0 28px;
+    background: var(--ink);
+    color: var(--surface-alpha-70);
+  }
+  .odonto-site .footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 0.8fr 0.9fr 0.9fr;
+    gap: 32px;
+    align-items: start;
+  }
+  .odonto-site .footer h4 {
+    margin: 0 0 14px;
+    color: var(--white);
+    font-size: 0.95rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .odonto-site .footer-logo {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--secondary);
+    font-size: 1.2rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+  }
+  .odonto-site .footer-brand p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .odonto-site .footer-links,
+  .odonto-site .footer-contact,
+  .odonto-site .footer-hours {
+    display: grid;
+    gap: 8px;
+  }
+  .odonto-site .footer-links a,
+  .odonto-site .footer-contact a {
+    color: var(--surface-alpha-70);
+    font-size: 0.9rem;
+    transition: color 0.2s;
+  }
+  .odonto-site .footer-links a:hover,
+  .odonto-site .footer-contact a:hover { color: var(--white); }
+  .odonto-site .footer-contact span,
+  .odonto-site .footer-hours span {
+    font-size: 0.9rem;
+  }
+  .odonto-site .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid var(--surface-alpha-20);
+    font-size: 0.82rem;
+  }
+
+  /* ===== WHATSAPP FLOAT ===== */
+  .odonto-site .wa-float {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #22c55e;
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(34, 197, 94, 0.4);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .odonto-site .wa-float:hover {
+    transform: scale(1.1);
+    background: #16a34a;
+  }
+  .odonto-site .wa-ping {
+    position: absolute;
+    display: inline-flex;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #22c55e;
+    opacity: 0.4;
+    animation: wa-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  @keyframes wa-ping {
+    75%, 100% { transform: scale(1.8); opacity: 0; }
+  }
+  .odonto-site .wa-svg {
+    position: relative;
+    width: 28px;
+    height: 28px;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 1024px) {
+    .odonto-site .services-grid,
+    .odonto-site .why-grid,
+    .odonto-site .process-grid,
+    .odonto-site .prices-grid,
+    .odonto-site .testimonials-grid,
+    .odonto-site .blog-grid { grid-template-columns: repeat(2, 1fr); }
+    .odonto-site .team-grid { grid-template-columns: repeat(2, 1fr); }
+    .odonto-site .footer-grid { grid-template-columns: 1fr 1fr; }
+    .odonto-site .contact-grid { grid-template-columns: 1fr; }
+    .odonto-site .location-grid { grid-template-columns: 1fr; }
+    .odonto-site .desktop-only { display: none; }
+    .odonto-site .hamburger { display: inline-grid; place-items: center; }
+    .odonto-site .menu {
+      position: absolute;
+      top: 80px;
+      left: 16px;
+      right: 16px;
+      padding: 20px;
+      border-radius: var(--radius-sm);
+      display: none;
+      flex-direction: column;
+      align-items: flex-start;
+      background: var(--surface-alpha-96);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--line);
+    }
+    .odonto-site .menu.open { display: flex; }
+    .odonto-site .hero-content { padding: 60px 0; }
+  }
+
+  @media (max-width: 768px) {
+    .odonto-site .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .odonto-site .services-grid,
+    .odonto-site .why-grid,
+    .odonto-site .process-grid,
+    .odonto-site .prices-grid,
+    .odonto-site .testimonials-grid,
+    .odonto-site .blog-grid,
+    .odonto-site .team-grid { grid-template-columns: 1fr; }
+    .odonto-site .footer-grid { grid-template-columns: 1fr; }
+    .odonto-site .section { padding: 64px 0; }
+    .odonto-site .hero { min-height: auto; }
+    .odonto-site .hero-title { font-size: clamp(2rem, 8vw, 3.2rem); }
+    .odonto-site .hero-ctas { flex-direction: column; }
+    .odonto-site .hero-ctas .btn { width: 100%; justify-content: center; }
+    .odonto-site .cta-final-content { padding: 48px 0; }
+    .odonto-site .cta-final-btns { flex-direction: column; align-items: center; }
+    .odonto-site .cta-final-btns .btn { width: 100%; max-width: 360px; justify-content: center; }
+    .odonto-site .location-card,
+    .odonto-site .contact-form-wrap { padding: 24px; }
+  }
+
+  @media (max-width: 640px) {
+    .odonto-site .container { width: min(100% - 22px, var(--max)); }
+    .odonto-site .nav { min-height: 68px; }
+    .odonto-site .brand { font-size: 1rem; white-space: normal; }
+    .odonto-site .brand-mark { width: 38px; height: 38px; }
+    .odonto-site .menu { top: 68px; }
+    .odonto-site .hero-content { padding: 40px 0; }
+    .odonto-site .hero-highlights { flex-direction: column; gap: 12px; }
+    .odonto-site .stats-section { margin-top: -32px; }
+    .odonto-site .footer-bottom { flex-direction: column; text-align: center; }
+  }
+</style>

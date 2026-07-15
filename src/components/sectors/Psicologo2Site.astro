@@ -1,0 +1,581 @@
+---
+import type { ClientConfig } from '@/types/config';
+import type { Palette } from '@/data/palettes';
+
+export interface Props {
+  content: ClientConfig;
+  palette: Palette;
+}
+
+const { content, palette } = Astro.props;
+const { vars } = palette;
+const style =
+  `--bg:${vars.bg};` +
+  `--surface:${vars.surface};` +
+  `--text:${vars.text};` +
+  `--soft:${vars.soft};` +
+  `--accent:${vars.accent};` +
+  `--gold:${vars.gold};` +
+  `--cta:${vars.cta};` +
+  `--border:${vars.border}`;
+
+const navLinks = [
+  { label: 'Servicios', href: '#servicios' },
+  { label: 'Sobre Mí', href: '#sobre' },
+  { label: 'Consulta', href: '#consulta' },
+  { label: 'Opiniones', href: '#opiniones' },
+  { label: 'Blog', href: '#blog' },
+  { label: 'Contacto', href: '#contacto' },
+];
+
+const year = new Date().getFullYear();
+const waLink = `https://wa.me/${content.whatsapp}?text=Hola%2C%20me%20interesa%20pedir%20cita`;
+
+const heroImage = content.heroImage || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80';
+const aboutImage = content.galleryImages[0] || 'https://images.unsplash.com/photo-1600585154343-be6161a56a0c?auto=format&fit=crop&w=800&q=80';
+---
+
+<div id="demo-root" style={style} class="psi2-demo overflow-x-hidden font-body text-[var(--text)] bg-[var(--bg)] transition-colors duration-300 antialiased">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Nunito:wght@300;400;500;600;700&family=Caveat:wght@400;700&display=swap" rel="stylesheet" />
+
+  <header class="psi2-header fixed z-30 w-full border-b transition-colors duration-300">
+    <nav class="mx-auto flex max-w-[1180px] items-center justify-between px-4 py-4 md:px-6 md:py-[18px]">
+      <a href="#" class="psi2-logo flex items-center gap-2.5 group">
+        <div class="flex flex-col leading-none">
+          <span class="font-serif text-[1.1rem] font-semibold tracking-tight text-[var(--text)] md:text-[1.3rem]">
+            {content.businessName.split(' ')[0]} <span class="text-[var(--accent)]">{content.businessName.split(' ').slice(1).join(' ')}</span>
+          </span>
+          <span class="text-[10px] uppercase tracking-[0.15em] text-[var(--soft)] font-medium mt-0.5">{content.ownerRole}</span>
+        </div>
+      </a>
+      <ul class="psi2-nav hidden items-center gap-8 text-[15px] font-semibold lg:flex">
+        {navLinks.map((link) => (
+          <li><a href={link.href} class="text-[var(--text)]/80 transition-colors hover:text-[var(--accent)]">{link.label}</a></li>
+        ))}
+      </ul>
+      <a href="#contacto" class="hidden rounded-full bg-[var(--cta)] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 lg:inline-flex">{content.ctaPrimary}</a>
+      <button class="psi2-mobile-btn lg:hidden" id="psi2-menu-toggle" aria-label="Menú" aria-expanded="false">
+        <svg class="h-6 w-6 text-[var(--text)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+      </button>
+    </nav>
+    <ul class="psi2-mobile-nav hidden flex-col gap-5 border-b border-[var(--border)] bg-[var(--surface)] px-5 py-4 text-lg font-medium lg:hidden">
+      {navLinks.map((link) => (
+        <li><a href={link.href} class="block py-1 text-[var(--text)]">{link.label}</a></li>
+      ))}
+      <li><a href="#contacto" class="block rounded-full bg-[var(--cta)] px-6 py-3 text-center text-white">{content.ctaPrimary}</a></li>
+    </ul>
+  </header>
+
+  <main class="pt-[72px] md:pt-[76px]">
+    <!-- HERO -->
+    <section id="inicio" class="psi2-hero relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-br from-[var(--bg)] via-[var(--surface)] to-[var(--bg)] -z-30"></div>
+      <div class="absolute -left-32 top-0 h-[420px] w-[420px] rounded-full bg-[var(--accent)]/10 blur-3xl -z-20 md:h-[560px] md:w-[560px]"></div>
+      <div class="absolute -bottom-32 -right-24 h-[360px] w-[360px] rounded-full bg-[var(--gold)]/15 blur-3xl -z-20 md:h-[520px] md:w-[520px]"></div>
+
+      <div class="relative mx-auto grid min-h-[calc(100svh-124px)] max-w-[1180px] items-center gap-10 px-4 py-10 md:px-6 md:py-12 lg:grid-cols-[1.12fr_.88fr] lg:gap-16 lg:py-14">
+        <div class="max-w-[620px] text-center lg:order-1 lg:text-left">
+          <span class="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[1.6px] text-[var(--accent)] shadow-sm">
+            <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]"></span>
+            Psicóloga colegiada
+          </span>
+          <div class="mb-2 -rotate-1 font-hand text-2xl text-[var(--accent)] md:text-3xl">
+            Un espacio para ti
+          </div>
+          <h1 class="text-balance font-serif text-[clamp(2.45rem,5.2vw,4.25rem)] font-medium leading-[1.02] tracking-[-0.025em] text-[var(--text)]">
+            {content.tagline}
+          </h1>
+          <p class="mt-5 text-sm font-bold leading-[1.6] text-[var(--text)]/75 md:text-[15px]">{content.ownerName} · {content.ownerRole} · {content.city} y Online</p>
+          <p class="mx-auto mt-5 max-w-[590px] text-[17px] leading-[1.7] text-[var(--soft)] md:text-lg lg:mx-0">{content.heroSub}</p>
+          <div class="psi2-actions mt-7 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+            <a href="#contacto" class="rounded-full bg-[var(--cta)] px-7 py-3.5 text-center text-[15px] font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:opacity-95">{content.ctaPrimary}</a>
+            <a href="#sobre" class="rounded-full border border-[var(--border)] bg-[var(--surface)] px-7 py-3.5 text-center text-[15px] font-bold text-[var(--accent)] shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--accent)]">{content.ctaSecondary}</a>
+          </div>
+          <div class="mt-8 grid grid-cols-3 divide-x divide-[var(--border)] border-t border-[var(--border)] pt-6">
+            {content.stats.slice(0, 3).map((stat) => (
+              <div class="px-2 text-center first:pl-0 last:pr-0 lg:px-6 lg:first:pl-0 lg:text-left">
+                <div class="font-serif text-[25px] font-semibold text-[var(--accent)] md:text-[28px]">{stat.value}</div>
+                <div class="mt-0.5 text-[11px] font-semibold leading-tight text-[var(--text)]/65 sm:text-[12px]">{stat.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="psi2-hero-visual relative mx-auto w-full max-w-[390px] lg:order-2 lg:mr-0 lg:max-w-[430px]">
+          <div class="absolute -inset-4 translate-x-3 translate-y-3 rounded-[2.5rem] border border-[var(--accent)]/20 bg-[var(--accent)]/10"></div>
+          <div class="absolute -left-6 top-12 z-20 hidden h-20 w-20 rounded-[1.6rem] border border-white/60 bg-[var(--gold)]/35 shadow-sm backdrop-blur-sm sm:block"></div>
+          <!-- Sustituye heroImage en demoContent.ts para cambiar esta fotografía. -->
+          <div class="relative z-10 overflow-hidden rounded-[2.25rem] border-[5px] border-[var(--surface)] bg-[var(--surface)] shadow-xl">
+            <img
+              src={heroImage}
+              alt={content.ownerName}
+              class="h-[430px] w-full object-cover object-center sm:h-[500px] lg:h-[550px]"
+            />
+          </div>
+          <div class="absolute -bottom-4 left-1/2 z-20 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-full bg-[var(--cta)] px-4 py-2.5 text-center text-xs font-bold text-white shadow-lg md:left-auto md:right-5 md:translate-x-0 md:text-sm">
+            {content.heroBadge}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOBRE MÍ -->
+    <section id="sobre" class="psi2-section bg-[var(--surface)]">
+      <div class="mx-auto grid max-w-[1100px] items-center gap-8 px-4 md:gap-16 md:px-6 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
+        <div class="psi2-about-image relative order-2 lg:order-1 max-w-md mx-auto lg:max-w-none">
+          <div class="border-[4px] md:border-[6px] border-white shadow-sm">
+            <img
+              src={aboutImage}
+              alt={`Consulta de ${content.businessName}`}
+              class="h-[280px] w-full object-cover sm:h-[320px] md:h-[400px] lg:h-[500px]"
+              style="aspect-ratio: 5/6;"
+            />
+          </div>
+          <div class="absolute -bottom-3 -right-2 bg-[var(--accent)] text-white px-4 py-2.5 rounded-2xl flex items-center gap-2 shadow-sm rotate-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg>
+            <span class="text-sm font-semibold">Apasionada por ayudar</span>
+          </div>
+        </div>
+        <div class="order-1 lg:order-2">
+          <span class="inline-block rounded-full bg-[var(--accent)]/10 px-3 py-1 text-[12px] font-bold uppercase tracking-[1.5px] text-[var(--accent)]">Sobre Mí</span>
+          <div class="font-hand text-xl text-[var(--accent)] md:text-2xl -rotate-1 mb-1 mt-3">Te escucho sin juzgar</div>
+          <h2 class="font-serif text-[clamp(1.7rem,5.5vw,2.6rem)] font-semibold leading-[1.15]">Acompañándote en tu Proceso de Bienestar</h2>
+          <p class="mt-6 text-lg leading-[1.75] text-[var(--text)]">{content.about.split('. ')[0]}.</p>
+          <p class="mt-4 text-lg leading-[1.75] text-[var(--soft)]">{content.about.split('. ').slice(1).join('. ')}</p>
+          <ul class="mt-8 space-y-3.5">
+            {(content.aboutPoints ?? []).map((point) => (
+              <li class="flex items-start gap-3 text-[var(--text)]">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)]/10 mt-0.5">
+                  <svg class="w-3.5 h-3.5 text-[var(--accent)]" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+                </span>
+                <span class="font-medium">{point}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICIOS -->
+    <section id="servicios" class="psi2-section">
+      <div class="mx-auto max-w-[1100px] px-4 sm:px-6 md:px-6">
+        <div class="mx-auto max-w-[640px] text-center">
+          <span class="inline-block rounded-full bg-[var(--accent)]/10 px-3 py-1 text-[12px] font-bold uppercase tracking-[1.5px] text-[var(--accent)]">Servicios</span>
+          <div class="font-hand text-xl text-[var(--accent)] md:text-2xl rotate-1 mb-1 mt-3">Un proceso a tu medida</div>
+          <h2 class="font-serif text-[clamp(1.7rem,5.5vw,2.6rem)] font-semibold leading-[1.15]">Tres Áreas de Intervención</h2>
+          <p class="mt-5 leading-[1.75] text-[var(--soft)] md:text-lg">{content.servicesIntro}</p>
+        </div>
+        <div class="mt-10 grid gap-6 md:grid-cols-3 lg:mt-14 lg:gap-8">
+          {content.services.slice(0, 3).map((service, idx) => (
+            <article class={`psi2-service-card group relative rounded-3xl p-6 sm:p-8 md:p-10 shadow-sm border border-[var(--border)] overflow-hidden transition hover:-translate-y-1 hover:shadow-md ${idx === 0 ? 'bg-[var(--surface)]' : idx === 1 ? 'bg-white' : 'bg-[var(--bg)]'}`}>
+                <span class="absolute top-4 right-6 font-serif text-[5rem] font-semibold leading-none text-[var(--accent)]/10">0{idx + 1}</span>
+                <div class="relative z-10">
+                  <div class={`w-14 h-14 flex items-center justify-center rounded-2xl mb-6 ${idx === 0 ? 'bg-[var(--accent)]/10 rotate-3' : idx === 1 ? 'bg-[var(--gold)]/20 -rotate-2' : 'bg-[var(--accent)]/10 rotate-1'}`}>
+                    <svg class="w-8 h-8 text-[var(--accent)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  </div>
+                  <h3 class="font-serif text-xl font-bold text-[var(--text)] mb-3">{service.title}</h3>
+                  <p class="text-[var(--soft)] leading-[1.75] mb-5">{service.desc}</p>
+                  {service.price && (
+                    <p class="inline-block rounded-full bg-[var(--accent)] px-3 py-1.5 text-xs font-bold text-white shadow-sm">{service.price}</p>
+                  )}
+                </div>
+              </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CONSULTA: TARIFAS Y UBICACIONES -->
+    <section id="consulta" class="psi2-section bg-[var(--surface)]">
+      <div class="mx-auto max-w-[1100px] px-4 sm:px-6 md:px-6">
+        <div class="mx-auto max-w-[640px] text-center mb-12">
+          <span class="inline-block rounded-full bg-[var(--accent)]/10 px-3 py-1 text-[12px] font-bold uppercase tracking-[1.5px] text-[var(--accent)]">Consulta</span>
+          <div class="font-hand text-xl text-[var(--accent)] md:text-2xl rotate-1 mb-1 mt-3">Comienza sin compromiso</div>
+          <h2 class="font-serif text-[clamp(1.7rem,5.5vw,2.6rem)] font-semibold leading-[1.15]">Tarifas y Dónde Atiendo</h2>
+        </div>
+        <div class="grid gap-6 md:grid-cols-2 lg:gap-8">
+          <div class="bg-gradient-to-br from-[var(--cta)] to-[var(--accent)] rounded-3xl p-6 sm:p-8 md:p-10 text-white shadow-md overflow-hidden relative">
+            <div class="absolute -right-8 -top-8 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
+            <div class="relative z-10">
+              <div class="inline-flex items-center gap-2 bg-white/20 rounded-full px-4 py-1.5 text-sm font-semibold mb-6">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                Comunidad Valenciana y Online
+              </div>
+              <h3 class="text-2xl font-bold mb-4">Primera sesión gratuita</h3>
+              <p class="text-white/90 leading-[1.7] mb-6">
+                Sin compromiso. Recibirás una <strong>primera orientación profesional</strong> y, si decides continuar, un plan de trabajo personalizado.
+              </p>
+              <div class="flex items-baseline gap-2 mb-6">
+                <span class="text-5xl font-serif font-medium">40 €</span>
+                <span class="text-white/80">/ 2ª sesión</span>
+              </div>
+              <a href={waLink} target="_blank" rel="noopener" class="inline-flex items-center justify-center w-full px-6 py-3.5 bg-white text-[var(--cta)] font-bold rounded-full shadow-sm hover:shadow-lg transition">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>
+                Pedir cita por WhatsApp
+              </a>
+            </div>
+          </div>
+          <div class="bg-white rounded-3xl p-6 sm:p-8 md:p-10 shadow-sm">
+            <h3 class="text-xl font-bold text-[var(--text)] mb-5 flex items-center gap-2">
+              <svg class="w-6 h-6 text-[var(--accent)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+              Me desplazo por toda la Comunidad Valenciana
+            </h3>
+            <ul class="space-y-3 mb-6">
+              <li class="flex items-start gap-3 text-[var(--text)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] mt-2 shrink-0"></span>
+                <span><strong>Valencia Centro</strong>: Consulta de Psicología en espacio compartido.</span>
+              </li>
+              <li class="flex items-start gap-3 text-[var(--text)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] mt-2 shrink-0"></span>
+                <span><strong>Zona Norte</strong>: Despacho Privado en Coworking.</span>
+              </li>
+              <li class="flex items-start gap-3 text-[var(--text)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] mt-2 shrink-0"></span>
+                <span><strong>Zona Sur</strong>: Despacho Privado en Centro de Negocios.</span>
+              </li>
+              <li class="flex items-start gap-3 text-[var(--text)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--gold)] mt-2 shrink-0"></span>
+                <span><strong>Novedad</strong>: También paso consulta en <strong>Zona Oeste</strong> y <strong>Zona Este</strong>.</span>
+              </li>
+              <li class="flex items-start gap-3 text-[var(--text)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--gold)] mt-2 shrink-0"></span>
+                <span><strong>Me desplazo cerca de ti</strong> y reservo consulta por horas en policlínicas o centros de negocios.</span>
+              </li>
+            </ul>
+            <div class="flex items-center gap-2 text-sm text-[var(--soft)] bg-[var(--bg)] rounded-2xl px-4 py-3">
+              <svg class="w-5 h-5 text-[var(--accent)] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              También atención <strong>Online</strong> desde cualquier lugar.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPINIONES -->
+    <section id="opiniones" class="psi2-section">
+      <div class="mx-auto max-w-[1100px] px-4 sm:px-6 md:px-6">
+        <div class="mx-auto max-w-[640px] text-center">
+          <span class="inline-block rounded-full bg-[var(--accent)]/10 px-3 py-1 text-[12px] font-bold uppercase tracking-[1.5px] text-[var(--accent)]">Testimonios</span>
+          <div class="font-hand text-xl text-[var(--accent)] md:text-2xl -rotate-1 mb-1 mt-3">Palabras de quienes confían</div>
+          <h2 class="font-serif text-[clamp(1.7rem,5.5vw,2.6rem)] font-semibold leading-[1.15]">Historias de Cambio</h2>
+        </div>
+        <div class="mt-10 grid gap-6 md:grid-cols-2 lg:mt-14 lg:grid-cols-3">
+          {content.testimonials.slice(0, 5).map((t, idx) => (
+            <figure class={`flex h-full flex-col rounded-3xl p-6 sm:p-8 shadow-sm border border-[var(--border)] ${idx % 3 === 0 ? 'bg-white rotate-[-1deg]' : idx % 3 === 1 ? 'bg-[var(--surface)] rotate-[1deg]' : 'bg-[var(--bg)] rotate-[-2deg]'}`}>
+                <svg class="w-8 h-8 text-[var(--accent)]/40 mb-4 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21L14.017 21C14.017 21 14.017 21 14.017 21c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-2.586c-.265 0-.52.105-.707.293l-2.414 2.414A1 1 0 018.586 7H5.017c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h2.586c.265 0 .52-.105.707-.293l2.414-2.414A1 1 0 0111.448 18h2.569zM21.017 19V5c0-1.1-.9-2-2-2h-2.586c-.265 0-.52.105-.707.293l-2.414 2.414A1 1 0 0112.586 6H12.017v13h7c1.1 0 2-.9 2-2z"/></svg>
+                <blockquote class="flex-1 text-lg leading-[1.75] text-[var(--text)] mb-6">"{t.text}"</blockquote>
+                <figcaption class="mt-auto flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-[var(--accent)]/10 flex items-center justify-center text-[var(--accent)] font-bold text-sm flex-shrink-0 border border-[var(--accent)]/20">
+                    {t.author.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase()}
+                  </div>
+                  <span class="font-semibold text-[var(--text)]">{t.author}</span>
+                </figcaption>
+              </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOG -->
+    <section id="blog" class="psi2-section bg-[var(--bg)]">
+      <div class="mx-auto max-w-[1100px] px-4 sm:px-6 md:px-6">
+        <div class="mx-auto max-w-[640px] text-center">
+          <span class="inline-block rounded-full bg-[var(--accent)]/10 px-3 py-1 text-[12px] font-bold uppercase tracking-[1.5px] text-[var(--accent)]">Blog</span>
+          <div class="font-hand text-xl text-[var(--accent)] md:text-2xl -rotate-1 mb-1 mt-3">Aprende y crece</div>
+          <h2 class="font-serif text-[clamp(1.7rem,5.5vw,2.6rem)] font-semibold leading-[1.15]">Consejos para tu Bienestar</h2>
+          <p class="mt-5 leading-[1.75] text-[var(--soft)] md:text-lg">Contenido útil y cercano para que sigas aprendiendo. Publicamos cada semana.</p>
+        </div>
+        <div class="mt-10 grid gap-6 md:grid-cols-3 lg:mt-14 lg:gap-8">
+          {(content.posts ?? []).map((post) => (
+            <article class="group flex h-full flex-col overflow-hidden rounded-3xl border border-[var(--border)] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+              <div class="relative aspect-[16/10] overflow-hidden">
+                <img src={post.image} alt={post.title} loading="lazy" decoding="async" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                <span class="absolute left-4 top-4 rounded-full bg-[var(--accent)]/10 px-3 py-1 text-xs font-bold text-[var(--accent)] backdrop-blur-sm">{post.category}</span>
+              </div>
+              <div class="flex flex-1 flex-col p-6 sm:p-8">
+                <div class="flex items-center gap-3 text-xs text-[var(--soft)]">
+                  <span>{post.date}</span>
+                  <span class="h-1 w-1 rounded-full bg-[var(--soft)]"></span>
+                  <span>{post.readTime} de lectura</span>
+                </div>
+                <h3 class="mt-3 font-serif text-lg font-semibold leading-snug text-[var(--text)] transition group-hover:text-[var(--accent)]">{post.title}</h3>
+                <p class="mt-2 flex-1 text-sm leading-relaxed text-[var(--soft)]">{post.excerpt}</p>
+                <span class="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[var(--accent)]">
+                  Leer más
+                  <svg class="h-4 w-4 transition group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                </span>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section id="contacto" class="bg-gradient-to-br from-[var(--accent)] to-[var(--cta)] py-14 md:py-20 relative overflow-hidden">
+      <div class="absolute -left-20 top-0 w-[300px] h-[300px] bg-white/20 rounded-full blur-2xl"></div>
+      <div class="absolute -right-20 bottom-0 w-[300px] h-[300px] bg-white/10 rounded-full blur-2xl"></div>
+      <div class="max-w-[1100px] mx-auto px-4 md:px-6 text-center relative z-10">
+        <div class="font-hand text-white text-2xl md:text-3xl -rotate-2 mb-2">Estoy aquí para escucharte</div>
+        <h2 class="font-serif text-[clamp(1.7rem,8vw,2.5rem)] font-medium text-white leading-[1.15] mb-5">Empieza tu Proceso de Bienestar</h2>
+        <p class="text-white/90 text-lg max-w-xl mx-auto leading-[1.7] mb-8">Da el primer paso hacia una vida más equilibrada y saludable. Estoy aquí para acompañarte.</p>
+        <a href={`mailto:${content.email}`} class="inline-flex items-center justify-center px-8 py-3.5 bg-white text-[var(--cta)] text-base sm:text-lg font-bold rounded-full shadow-md hover:shadow-lg transition">Contactar Ahora</a>
+        <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 md:gap-6 mt-8">
+          <a href={`mailto:${content.email}`} class="flex items-center gap-2 text-white/90 hover:text-white transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+            <span>{content.email}</span>
+          </a>
+          <a href={`tel:${content.phone.replace(/\s/g, '')}`} class="flex items-center gap-2 text-white/90 hover:text-white transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span>{content.phone}</span>
+          </a>
+          <a href={waLink} target="_blank" rel="noopener" class="flex items-center gap-2 text-white/90 hover:text-white transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>
+            <span>WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FORMULARIO -->
+    <section class="psi2-section bg-[var(--bg)]">
+      <div class="max-w-2xl mx-auto px-4 sm:px-6 md:px-6">
+        <div class="bg-white rounded-[1.5rem] sm:rounded-[2rem] p-6 sm:p-8 md:p-10 shadow-sm border border-[var(--border)]">
+          <div class="text-center mb-6">
+            <span class="inline-block rounded-full bg-[var(--accent)]/10 px-3 py-1 text-[12px] font-bold uppercase tracking-[1.5px] text-[var(--accent)] mb-2">Contacto</span>
+            <h3 class="text-2xl font-bold text-[var(--text)]">Envíame un Mensaje</h3>
+          </div>
+          <form onsubmit="event.preventDefault(); alert('Demo: el formulario no envía datos.');" class="space-y-5">
+            <div>
+              <label class="block text-sm font-medium text-[var(--soft)] mb-1.5">Nombre</label>
+              <input type="text" placeholder="Tu nombre completo" required class="w-full px-4 py-3.5 bg-[var(--bg)] border border-[var(--border)] rounded-2xl text-[var(--text)] placeholder:text-[var(--soft)]/70 focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-[var(--soft)] mb-1.5">Email</label>
+              <input type="email" placeholder="tu@email.com" required class="w-full px-4 py-3.5 bg-[var(--bg)] border border-[var(--border)] rounded-2xl text-[var(--text)] placeholder:text-[var(--soft)]/70 focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-[var(--soft)] mb-1.5">Asunto</label>
+              <select class="w-full px-4 py-3.5 bg-[var(--bg)] border border-[var(--border)] rounded-2xl text-[var(--text)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20 focus:outline-none">
+                <option>Información general</option>
+                <option>Primera consulta</option>
+                <option>Otro</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-[var(--soft)] mb-1.5">Mensaje</label>
+              <textarea rows="4" placeholder="Escribe tu mensaje aquí..." required class="w-full px-4 py-3.5 bg-[var(--bg)] border border-[var(--border)] rounded-2xl text-[var(--text)] placeholder:text-[var(--soft)]/70 focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20 focus:outline-none resize-none"></textarea>
+            </div>
+            <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-[var(--cta)] to-[var(--accent)] text-white font-bold rounded-full shadow-md hover:shadow-lg transition">Enviar Mensaje</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="psi2-section bg-[var(--surface)]">
+      <div class="mx-auto max-w-[800px] px-4 md:px-6">
+        <div class="text-center">
+          <span class="inline-block rounded-full bg-[var(--accent)]/10 px-3 py-1 text-[12px] font-bold uppercase tracking-[1.5px] text-[var(--accent)] mb-3">FAQ</span>
+          <h2 class="font-serif text-[clamp(1.7rem,5.5vw,2.6rem)] font-semibold leading-[1.15]">Preguntas frecuentes</h2>
+        </div>
+        <div class="mt-8 space-y-3 md:mt-12 md:space-y-4">
+          {(content.faq ?? []).map((item) => (
+            <details class="group rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 md:p-6 shadow-sm [&_svg]:open:rotate-180">
+              <summary class="flex cursor-pointer items-center justify-between gap-4 font-serif text-base font-semibold text-[var(--text)] marker:content-[''] md:text-lg">
+                {item.q}
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent)]/10 text-[var(--accent)]">
+                  <svg class="h-4 w-4 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+                </span>
+              </summary>
+              <p class="mt-4 leading-relaxed text-[var(--soft)] md:text-lg">{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA FINAL -->
+    <section class="bg-[var(--cta)] py-12 text-center md:py-20">
+      <div class="mx-auto max-w-3xl px-4 md:px-6">
+        <h2 class="font-serif text-[clamp(1.7rem,5.5vw,2.6rem)] font-semibold text-white">¿Listo para dar el paso?</h2>
+        <p class="mx-auto mt-4 max-w-xl text-base text-white/90">Reserva tu cita hoy mismo. Sin compromiso y con la confianza de quienes ya cuentan con nosotros.</p>
+        <div class="mt-6 flex flex-col justify-center gap-3 md:mt-8 md:flex-row md:flex-wrap md:gap-4">
+          <a href="#contacto" class="rounded-full bg-white px-6 py-3.5 text-center text-sm font-bold text-[var(--cta)] shadow-md transition hover:opacity-90 md:px-8 md:py-4">{content.ctaPrimary}</a>
+          <a href={waLink} target="_blank" rel="noopener" class="rounded-full border border-white/50 bg-white/10 px-6 py-3.5 text-center text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20 md:px-8 md:py-4">Escríbeme por WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-[var(--border)] bg-[var(--surface)] py-10 text-center md:py-12">
+    <div class="mx-auto max-w-[1100px] px-4 md:px-6">
+      <p class="psi2-logo mb-3 justify-center font-serif text-[1.2rem] font-bold tracking-tight text-[var(--text)] md:text-[1.4rem]">
+        {content.businessName.split(' ')[0]} <span class="text-[var(--accent)]">{content.businessName.split(' ').slice(1).join(' ')}</span>
+      </p>
+      <p class="text-sm leading-relaxed text-[var(--text)]/70 md:text-base">
+        {content.ownerName} · {content.ownerRole} · {content.city} · Atención presencial y online
+      </p>
+      <p class="mt-4 text-sm text-[var(--soft)]">
+        © {year} · <a href="#" class="text-[var(--accent)] font-medium hover:opacity-70">Política de privacidad</a> · <a href="#" class="text-[var(--accent)] font-medium hover:opacity-70">Aviso legal</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Botón flotante de WhatsApp -->
+  <a
+    href={waLink}
+    target="_blank"
+    rel="noopener"
+    aria-label="Escríbeme por WhatsApp"
+    class="fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-green-500 text-white shadow-2xl transition hover:scale-110 hover:bg-green-600"
+  >
+    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-40"></span>
+    <svg class="relative h-7 w-7" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884"/></svg>
+  </a>
+
+  <script>
+    (function () {
+      const header = document.querySelector('.psi2-header');
+      window.addEventListener('scroll', () => {
+        if (!header) return;
+        if (window.scrollY > 50) {
+          header.classList.add('scrolled');
+        } else {
+          header.classList.remove('scrolled');
+        }
+      });
+
+      const toggle = document.getElementById('psi2-menu-toggle');
+      const mobileNav = document.querySelector('.psi2-mobile-nav');
+      if (toggle && mobileNav) {
+        toggle.addEventListener('click', () => {
+          const isOpen = mobileNav.classList.toggle('hidden');
+          mobileNav.classList.toggle('flex', !isOpen);
+          toggle.setAttribute('aria-expanded', String(!isOpen));
+        });
+        mobileNav.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileNav.classList.add('hidden');
+            mobileNav.classList.remove('flex');
+            toggle.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+            }
+          });
+        },
+        { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
+      );
+
+      document.querySelectorAll('.psi2-section').forEach((section) => {
+        section.classList.add('fade-in');
+        observer.observe(section);
+      });
+    })();
+  </script>
+</div>
+
+<style>
+  .psi2-demo {
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-body: 'Nunito', system-ui, sans-serif;
+    --font-hand: 'Caveat', cursive;
+  }
+
+  .font-serif {
+    font-family: var(--font-serif);
+  }
+  .font-body {
+    font-family: var(--font-body);
+  }
+  .font-hand {
+    font-family: var(--font-hand);
+  }
+
+  .psi2-header.scrolled {
+    background: color-mix(in srgb, var(--surface) 96%, transparent);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 30px color-mix(in srgb, var(--text) 7%, transparent);
+  }
+
+  .psi2-header {
+    top: var(--demo-bar-height, 52px);
+    border-bottom-color: color-mix(in srgb, var(--border) 75%, transparent);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(12px);
+  }
+
+  .psi2-logo span:empty {
+    display: none;
+  }
+
+  .psi2-mobile-nav {
+    transition: all 0.2s ease;
+  }
+  .psi2-mobile-nav:not(.hidden) {
+    display: flex;
+  }
+
+  .psi2-section {
+    padding-top: 3.5rem;
+    padding-bottom: 3.5rem;
+  }
+  @media (min-width: 768px) {
+    .psi2-section {
+      padding-top: 4.75rem;
+      padding-bottom: 4.75rem;
+    }
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 1023px) {
+    .psi2-nav {
+      display: none;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .psi2-actions > a {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .psi2-hero-visual {
+      margin-bottom: 1rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .psi2-demo h1,
+    .psi2-demo h2,
+    .psi2-demo h3 {
+      overflow-wrap: break-word;
+    }
+    .psi2-logo {
+      font-size: 1rem;
+      white-space: normal;
+    }
+  }
+
+  /* Mejorar legibilidad de textos manuscritos */
+  .font-hand {
+    line-height: 1.1;
+  }
+</style>

@@ -1,0 +1,84 @@
+---
+// src/pages/legal/privacidad.astro
+import TemplateLayout from '@/layouts/TemplateLayout.astro';
+import { siteConfig } from '@/lib/config';
+
+const { legal, businessName } = siteConfig;
+---
+
+<TemplateLayout
+  config={siteConfig}
+  title={`Política de privacidad · ${businessName}`}
+  noindex={true}
+>
+  <div class="template-page-shell">
+  <div class="relative mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:py-24">
+    <span class="template-kicker">Legal</span>
+    <h1 class="mt-5 font-display text-4xl font-bold leading-tight tracking-tight text-[var(--text)] sm:text-5xl">
+      Política de privacidad
+    </h1>
+    <p class="mt-5 text-lg leading-relaxed text-[var(--soft)]">
+      En {businessName} nos tomamos muy en serio la protección de tus datos personales.
+    </p>
+
+    <div class="template-card mt-10 divide-y divide-[var(--border)] px-5 py-2 sm:px-8">
+      <section class="py-7">
+        <h2 class="font-display text-2xl font-semibold tracking-tight text-[var(--text)]">Responsable del tratamiento</h2>
+        <p class="mt-4 leading-8 text-[var(--soft)]">
+          {legal.company}<br />
+          Responsable: {legal.responsible}<br />
+          Email: {legal.email}
+        </p>
+      </section>
+
+      <section class="py-7">
+        <h2 class="font-display text-2xl font-semibold tracking-tight text-[var(--text)]">Datos que recogemos</h2>
+        <p class="mt-4 leading-8 text-[var(--soft)]">
+          A través del formulario de contacto recogemos: nombre, email, teléfono y mensaje.
+          Estos datos son necesarios para gestionar tu solicitud.
+        </p>
+      </section>
+
+      <section class="py-7">
+        <h2 class="font-display text-2xl font-semibold tracking-tight text-[var(--text)]">Finalidad</h2>
+        <p class="mt-4 leading-8 text-[var(--soft)]">
+          Los datos se utilizan para responder a tu solicitud y, en su caso, enviarte
+          información comercial si nos has dado tu consentimiento.
+        </p>
+      </section>
+
+      <section class="py-7">
+        <h2 class="font-display text-2xl font-semibold tracking-tight text-[var(--text)]">Conservación</h2>
+        <p class="mt-4 leading-8 text-[var(--soft)]">
+          Conservamos los datos durante el tiempo necesario para gestionar tu solicitud y
+          cumplir con obligaciones legales.
+        </p>
+      </section>
+
+      <section class="py-7">
+        <h2 class="font-display text-2xl font-semibold tracking-tight text-[var(--text)]">Tus derechos</h2>
+        <p class="mt-4 leading-8 text-[var(--soft)]">
+          Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición,
+          limitación y portabilidad escribiéndonos a {legal.email}.
+        </p>
+      </section>
+
+      <section class="py-7">
+        <h2 class="font-display text-2xl font-semibold tracking-tight text-[var(--text)]">Información adicional</h2>
+        <p class="mt-4 leading-8 text-[var(--soft)]">
+          De conformidad con el Reglamento (UE) 2016/679 (RGPD), los datos personales
+          facilitados a través de los formularios de {legal.domain} serán tratados por{' '}
+          {legal.responsible}, responsable del tratamiento, con la finalidad de gestionar tu
+          solicitud, mantener la comunicación comercial y, en su caso, prestar los servicios
+          contratados. La base jurídica del tratamiento es la ejecución de medidas
+          precontractuales a tu solicitud y, posteriormente, el cumplimiento de la relación
+          contractual. Los datos se conservarán mientras sean necesarios para estas finalidades
+          y, en todo caso, durante los plazos legalmente establecidos. Puedes ejercer tus
+          derechos de acceso, rectificación, supresión, oposición, limitación del tratamiento y
+          portabilidad enviando un correo a {legal.email}.
+        </p>
+      </section>
+    </div>
+  </div>
+  </div>
+</TemplateLayout>

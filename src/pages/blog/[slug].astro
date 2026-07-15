@@ -1,0 +1,86 @@
+---
+// src/pages/blog/[slug].astro — Post individual del blog
+import { getCollection } from 'astro:content';
+import TemplateLayout from '@/layouts/TemplateLayout.astro';
+import { siteConfig } from '@/lib/config';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await post.render();
+---
+
+<TemplateLayout
+  config={siteConfig}
+  title={`${post.data.title} · ${siteConfig.businessName}`}
+  description={post.data.excerpt}
+  image={post.data.image}
+>
+  <article class="template-page-shell">
+    <div class="relative mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:py-24">
+    <header class="text-center">
+      <span
+        class="template-kicker"
+      >
+        {post.data.category}
+      </span>
+      <h1 class="mx-auto mt-5 max-w-3xl font-display text-4xl font-bold leading-[1.08] tracking-tight text-[var(--text)] text-balance sm:text-5xl lg:text-6xl">
+        {post.data.title}
+      </h1>
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[var(--soft)] sm:text-lg">
+        {post.data.excerpt}
+      </p>
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm font-medium text-[var(--soft)]">
+        <time datetime={post.data.date.toISOString()}>
+          {post.data.date.toLocaleDateString('es-ES', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          })}
+        </time>
+        <span class="h-1 w-1 rounded-full bg-[var(--soft)]"></span>
+        <span>{post.data.readTime} de lectura</span>
+      </div>
+      {post.data.image && (
+        <div class="mt-10 overflow-hidden rounded-[2rem] border border-[var(--border)] bg-[var(--surface)] shadow-[0_24px_80px_rgba(15,23,42,0.12)]">
+          <img
+            src={post.data.image}
+            alt={post.data.title}
+            class="aspect-[16/10] w-full object-cover sm:aspect-[2/1]"
+          />
+        </div>
+      )}
+    </header>
+
+    <div
+      class="rich-content template-card mx-auto mt-12 max-w-3xl px-5 py-8 sm:px-8 sm:py-10 lg:px-10"
+    >
+      <Content />
+    </div>
+
+    <footer class="mx-auto mt-12 max-w-3xl border-t border-[var(--border)] pt-8 text-center">
+      <a
+        href="/blog"
+        class="template-link px-3 py-2 text-sm"
+      >
+        <svg
+          class="h-4 w-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+        </svg>
+        Volver al blog
+      </a>
+    </footer>
+    </div>
+  </article>
+</TemplateLayout>

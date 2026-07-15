@@ -1,0 +1,133 @@
+{
+  "businessName": "Clara Ibáñez Psicología",
+  "ownerName": "Clara Ibáñez",
+  "ownerRole": "Psicóloga colegiada · TCC y ACT",
+  "tagline": "Psicología para recuperar tu equilibrio emocional",
+  "heroSub": "Acompañamiento psicológico basado en la evidencia para tratar la ansiedad, la depresión y el estrés.",
+  "heroBadge": "Primera sesión de valoración gratuita",
+  "ctaPrimary": "Reservar primera cita",
+  "ctaSecondary": "Cómo trabajo",
+  "servicesIntro": "Intervención psicológica adaptada a tu momento, con técnicas avaladas científicamente.",
+  "services": [
+    {
+      "title": "Ansiedad y estrés",
+      "desc": "Herramientas prácticas para calmar la mente y recuperar el control.",
+      "price": "50€ / sesión"
+    },
+    {
+      "title": "Depresión y estado de ánimo",
+      "desc": "Recupera la motivación y la capacidad de disfrutar.",
+      "price": "50€ / sesión"
+    },
+    {
+      "title": "Terapia online",
+      "desc": "Videollamada segura con total confidencialidad.",
+      "price": "45€ / sesión"
+    }
+  ],
+  "highlights": [
+    "Psicología basada en la evidencia",
+    "Primera sesión gratuita",
+    "Presencial y online"
+  ],
+  "about": "Soy Clara Ibáñez, psicóloga especializada en ansiedad y bienestar emocional, con formación en terapia cognitivo-conductual.",
+  "aboutPoints": [
+    "Especialista en TCC y ACT",
+    "Más de 5 años de experiencia"
+  ],
+  "testimonials": [
+    {
+      "text": "Me enseñó a entender qué me pasaba y a gestionarlo. En dos meses recuperé el control.",
+      "author": "Marina G.",
+      "meta": "Trastorno de ansiedad"
+    },
+    {
+      "text": "El enfoque práctico y sin juicios me devolvió las ganas.",
+      "author": "Carlos R.",
+      "meta": "Depresión"
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿En qué consiste la primera sesión?",
+      "a": "Es una sesión de valoración gratuita de 45-50 minutos. Sin compromiso."
+    },
+    {
+      "q": "¿Cuánto dura el tratamiento?",
+      "a": "Muchas personas notan mejoría en 8-12 sesiones. Lo revisamos periódicamente."
+    }
+  ],
+  "stats": [
+    {
+      "value": "+5 años",
+      "label": "de experiencia"
+    },
+    {
+      "value": "+300",
+      "label": "pacientes atendidos"
+    },
+    {
+      "value": "4,9/5",
+      "label": "valoración media"
+    }
+  ],
+  "address": "Calle Prueba, 14 · Bajo",
+  "city": "Madrid",
+  "phone": "+34 600 000 001",
+  "whatsapp": "34600000001",
+  "email": "clara@psicologia-test.local",
+  "hours": [
+    {
+      "day": "Lunes a viernes",
+      "time": "9:00 – 20:00"
+    },
+    {
+      "day": "Sábado",
+      "time": "10:00 – 14:00"
+    },
+    {
+      "day": "Domingo",
+      "time": "Cerrado"
+    }
+  ],
+  "defaultPalette": "psi2-sage",
+  "heroImage": "/images/psicologa-hero.jpg",
+  "credentialBadge": "Psicóloga colegiada · Colegio Oficial de Madrid",
+  "galleryImages": [],
+  "posts": [],
+  "site": {
+    "lang": "es",
+    "ogImage": "/images/og.jpg",
+    "favicon": "/favicon.svg",
+    "domain": "https://clara-ibanez-test.vercel.app",
+    "title": "Clara Ibáñez Psicología · Psicóloga especializada en ansiedad y bienestar emocional",
+    "description": "Psicóloga especializada en ansiedad y bienestar emocional. Primera sesión gratuita."
+  },
+  "sections": {
+    "hero": true,
+    "stats": true,
+    "process": true,
+    "services": true,
+    "about": true,
+    "testimonials": true,
+    "blog": true,
+    "faq": true,
+    "hours": true,
+    "contact": true
+  },
+  "meta": {
+    "sector": "psicologo2",
+    "plan": "base",
+    "estilo": "calido",
+    "createdAt": "2026-07-15T00:00:00Z",
+    "version": "1.0.0"
+  },
+  "legal": {
+    "company": "Clara Ibáñez Psicología",
+    "cif": "B-12345678",
+    "address": "Calle Prueba, 14 · Bajo",
+    "email": "clara@psicologia-test.local",
+    "domain": "clara-ibanez-test.vercel.app",
+    "responsible": "Clara Ibáñez"
+  }
+}

@@ -1,0 +1,810 @@
+---
+import type { ClientConfig } from '@/types/config';
+import type { Palette } from '@/data/palettes';
+
+export interface Props {
+  content: ClientConfig;
+  palette: Palette;
+  sectorId?: string;
+}
+
+const { content, palette } = Astro.props;
+const { vars } = palette;
+
+function toRgba(hex: string, alpha: number) {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+const style =
+  `--bg:${vars.bg};` +
+  `--surface:${vars.surface};` +
+  `--text:${vars.text};` +
+  `--soft:${vars.soft};` +
+  `--accent:${vars.accent};` +
+  `--gold:${vars.gold};` +
+  `--cta:${vars.cta};` +
+  `--border:${vars.border};` +
+  `--accent-alpha:${toRgba(vars.accent, 0.12)};` +
+  `--accent-alpha-20:${toRgba(vars.accent, 0.2)};` +
+  `--accent-alpha-28:${toRgba(vars.accent, 0.28)};` +
+  `--accent-alpha-40:${toRgba(vars.accent, 0.4)};` +
+  `--gold-alpha:${toRgba(vars.gold, 0.22)};` +
+  `--gold-alpha-30:${toRgba(vars.gold, 0.3)};` +
+  `--bg-alpha-86:${toRgba(vars.bg, 0.86)};` +
+  `--bg-alpha-90:${toRgba(vars.bg, 0.9)};` +
+  `--bg-alpha-95:${toRgba(vars.bg, 0.95)};` +
+  `--surface-alpha-08:${toRgba(vars.surface, 0.08)};` +
+  `--surface-alpha-14:${toRgba(vars.surface, 0.14)};` +
+  `--surface-alpha-20:${toRgba(vars.surface, 0.2)};` +
+  `--surface-alpha-28:${toRgba(vars.surface, 0.28)};` +
+  `--surface-alpha-48:${toRgba(vars.surface, 0.48)};` +
+  `--surface-alpha-60:${toRgba(vars.surface, 0.6)};` +
+  `--surface-alpha-70:${toRgba(vars.surface, 0.7)};` +
+  `--surface-alpha-78:${toRgba(vars.surface, 0.78)};` +
+  `--surface-alpha-86:${toRgba(vars.surface, 0.86)};` +
+  `--surface-alpha-88:${toRgba(vars.surface, 0.88)};` +
+  `--surface-alpha-96:${toRgba(vars.surface, 0.96)};` +
+  `--text-alpha-08:${toRgba(vars.text, 0.08)};` +
+  `--text-alpha-12:${toRgba(vars.text, 0.12)};` +
+  `--text-alpha-70:${toRgba(vars.text, 0.7)};` +
+  `--text-alpha-90:${toRgba(vars.text, 0.9)}`;
+
+const year = new Date().getFullYear();
+const waLink = `https://wa.me/${content.whatsapp}?text=Hola%2C%20me%20interesa%20un%20presupuesto%20de%20reforma`;
+
+const navLinks = [
+  { label: 'Inicio', href: '#inicio' },
+  { label: 'Servicios', href: '#servicios' },
+  { label: 'Proceso', href: '#proceso' },
+  { label: 'Proyectos', href: '#proyectos' },
+  { label: 'Opiniones', href: '#opiniones' },
+  { label: 'Blog', href: '#blog' },
+  { label: 'Contacto', href: '#contacto' },
+];
+
+// Imágenes de Unsplash optimizadas para reformas/construcción
+const ux = (id: string, w = 800) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
+
+// Servicios con imágenes de fondo (como la web original)
+const serviceCards = [
+  { title: 'Reformas viviendas', desc: 'Reformas integrales en pisos, chalets y áticos', image: ux('1600585154526-990dced4db0d'), href: '#servicios' },
+  { title: 'Locales comerciales', desc: 'Reformas y obras en comercios y oficinas', image: ux('1503387762-592deb58ef4e'), href: '#servicios' },
+  { title: 'Cocinas Santos', desc: 'Estudio de diseño, venta e instalación de Cocinas SANTOS', image: ux('1600585154340-be6161a56a0c'), href: '#servicios' },
+  { title: 'Rehabilitación', desc: 'Impermeabilización, edificios y fachadas', image: ux('1503387762-592deb58ef4e'), href: '#servicios' },
+];
+
+const processSteps = [
+  { n: '1', title: 'Toma de contacto', desc: 'Nos cuentas tu idea y solicitas tu presupuesto detallado y a medida. Sin compromiso.' },
+  { n: '2', title: 'Diseño sin compromiso', desc: 'Nuestros interioristas dan vida a tu proyecto con diseños en 3D y fotorrealismo.' },
+  { n: '3', title: 'Medición y ajustes técnicos', desc: 'Verificamos la viabilidad en tu espacio y ajustamos planos sin coste añadido.' },
+  { n: '4', title: 'Señalización del proyecto', desc: 'Una vez aceptado el presupuesto, te entregamos el proyecto definitivo en papel y digital.' },
+  { n: '5', title: 'Seguimiento de la obra', desc: 'Controlamos cada fase para que estés al tanto y todo se ajuste a lo acordado.' },
+  { n: '6', title: 'Servicio postventa', desc: 'Te hacemos entrega con certificado de finalización y garantía. Estamos a tu disposición después.' },
+];
+
+const projectGallery = [
+  { title: 'Reforma integral vivienda', image: ux('1600585154526-990dced4db0d', 600) },
+  { title: 'Salón-cocina integrado', image: ux('1600585154340-be6161a56a0c', 600) },
+  { title: 'Local comercial', image: ux('1503387762-592deb58ef4e', 600) },
+  { title: 'Baño de diseño', image: ux('1503387762-592deb58ef4e', 600) },
+  { title: 'Cocina Santos', image: ux('1600585154340-be6161a56a0c', 600) },
+  { title: 'Rehabilitación fachada', image: ux('1503387762-592deb58ef4e', 600) },
+  { title: 'Reforma vivienda', image: ux('1600585154526-990dced4db0d', 600) },
+  { title: 'Oficina reformada', image: ux('1497366811353-6870744d04b2', 600) },
+  { title: 'Loft moderno', image: ux('1600585154340-be6161a56a0c', 600) },
+];
+
+const whyUsItems = [
+  { title: 'Proyectos de reforma únicos', desc: 'Nuestros interioristas diseñan tu espacio para hacerlo único, exclusivo y funcional.' },
+  { title: 'Personal cualificado', desc: 'En nuestra plantilla de más de 40 profesionales contamos con todos los oficios necesarios.' },
+  { title: 'Cumplimiento de plazos', desc: 'Nuestra experiencia y amplia plantilla nos permiten gestionar de manera integral el proceso.' },
+  { title: 'Garantía postventa', desc: 'Nos hacemos cargo de tu proyecto antes, durante y después de la obra.' },
+];
+
+// Sede genérica basada en los datos del content
+const sedes = [
+  { nombre: 'Oficina principal', direccion: `${content.address}, ${content.city}`, horario: 'L-V de 10 a 20h. S de 10 a 14h.' },
+];
+---
+
+<div id="demo-root" class="reformas-site" style={style}>
+  <!-- Header -->
+  <header class="topbar" id="reformas-header">
+    <div class="header-top">
+      <div class="container header-top-inner">
+        <a class="brand" href="#inicio" aria-label={`Inicio ${content.businessName}`}>
+          <span class="brand-name">{content.businessName}</span>
+        </a>
+        <div class="header-top-right">
+          <div class="header-phone">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/>
+            </svg>
+            <span>{content.phone}</span>
+          </div>
+          <a href={waLink} target="_blank" rel="noopener" class="btn btn-sm btn-primary">WhatsApp</a>
+        </div>
+      </div>
+    </div>
+    <div class="header-bottom">
+      <div class="container">
+        <nav class="menu" id="reformas-menu" aria-label="Navegación principal">
+          {navLinks.map((link) => (
+            <a href={link.href}>{link.label}</a>
+          ))}
+        </nav>
+        <button class="hamburger" id="reformas-hamburger" aria-label="Abrir menú">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero con imagen de fondo a pantalla completa -->
+    <section id="inicio" class="hero">
+      <div class="hero-bg">
+        <img src={ux('1600585154340-be6161a56a0c', 1920)} alt={`Cocina luminosa reformada · ${content.businessName}`} loading="eager" decoding="async" />
+        <div class="hero-overlay"></div>
+      </div>
+      <div class="container hero-content">
+        <span class="hero-badge">{content.heroBadge}</span>
+        <h1 class="hero-title">{content.tagline}</h1>
+        <p class="hero-subtitle">{content.heroSub}</p>
+        <div class="hero-ctas">
+          <a href="#contacto" class="btn btn-primary btn-lg">{content.ctaPrimary}</a>
+          <a href="#servicios" class="btn btn-outline-light btn-lg">{content.ctaSecondary}</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Servicios con imágenes (estilo web original: 4 cards con foto) -->
+    <section id="servicios" class="section-services-cards">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Servicios de reforma y obras</span>
+          <h2>Soluciones integrales para tu hogar y negocio</h2>
+          <p>{content.servicesIntro}</p>
+        </div>
+        <div class="service-cards-grid">
+          {serviceCards.map((card) => (
+            <a href={card.href} class="service-card-img">
+              <img src={card.image} alt={card.title} loading="lazy" decoding="async" />
+              <div class="service-card-overlay"></div>
+              <div class="service-card-text">
+                <h3>{card.title}</h3>
+                <p>{card.desc}</p>
+                <span class="service-card-link">Descubre más →</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Sobre nosotros (estilo web original: "Iguales en lo que hacemos...") -->
+    <section class="section-about-text">
+      <div class="about-bg">
+        <img src={ux('1600585154340-be6161a56a0c', 1920)} alt="Cocina blanca moderna reformada" loading="lazy" decoding="async" />
+        <div class="about-bg-overlay"></div>
+      </div>
+      <div class="container">
+        <div class="about-text-content">
+          <span class="about-label">Iguales en lo que hacemos, diferentes en cómo lo hacemos</span>
+          <div class="about-paragraphs">
+            <p>{content.about}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="section section-stats">
+      <div class="container">
+        <div class="stats-grid">
+          {(content.stats ?? []).map((stat) => (
+            <div class="stat-card">
+              <span class="stat-value">{stat.value}</span>
+              <span class="stat-label">{stat.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Por qué elegirnos (estilo web original: 4 pilares + título) -->
+    <section class="section section-why">
+      <div class="why-bg">
+        <img src={ux('1600585154526-990dced4db0d', 1920)} alt="Interior reformado moderno" loading="lazy" decoding="async" />
+        <div class="why-bg-overlay"></div>
+      </div>
+      <div class="container">
+        <div class="why-grid">
+          <div class="why-pillars">
+            {whyUsItems.map((item) => (
+              <div class="why-pillar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15.75 19.5L8.25 12l7.5-7.5"/>
+                </svg>
+                <div>
+                  <h3>{item.title}</h3>
+                  <p>{item.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div class="why-title-block">
+            <h2>La mejor empresa de reformas integrales</h2>
+            <ul class="why-list">
+              {(content.aboutPoints ?? []).map((point) => (
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Proceso -->
+    <section id="proceso" class="section section-process">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Cómo trabajamos</span>
+          <h2>Tu reforma en 6 pasos claros</h2>
+          <p>Gestionamos de manera integral el proceso para que no tengas que preocuparte de nada.</p>
+        </div>
+        <div class="process-grid">
+          {processSteps.map((step) => (
+            <article class="process-card">
+              <span class="process-number">{step.n}</span>
+              <h3>{step.title}</h3>
+              <p>{step.desc}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Proyectos / Galería -->
+    <section id="proyectos" class="section section-white">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Proyectos de reforma</span>
+          <h2>Algunos de nuestros trabajos</h2>
+          <p>Reformas integrales de viviendas, locales comerciales y rehabilitaciones.</p>
+        </div>
+        <div class="gallery-grid">
+          {projectGallery.map((project) => (
+            <div class="gallery-item">
+              <img src={project.image} alt={project.title} loading="lazy" decoding="async" />
+              <div class="gallery-caption">
+                <span>{project.title}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonios -->
+    <section id="opiniones" class="section section-testimonials">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Opiniones de nuestros clientes</span>
+          <h2>Lo que dicen quienes ya confiaron en nosotros</h2>
+        </div>
+        <div class="testimonials-grid">
+          {(content.testimonials ?? []).map((t) => (
+            <figure class="testimonial-card">
+              <div class="testimonial-stars" aria-label="5 estrellas">★★★★★</div>
+              <blockquote>«{t.text}»</blockquote>
+              <figcaption>
+                <strong>{t.author}</strong>
+                <span>{t.meta}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section section-white">
+      <div class="container container-narrow">
+        <div class="section-head">
+          <span class="section-kicker">Resolvemos tus dudas</span>
+          <h2>Preguntas frecuentes</h2>
+        </div>
+        <div class="faq-list">
+          {(content.faq ?? []).map((item) => (
+            <details class="faq-item">
+              <summary>
+                <span>{item.q}</span>
+                <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                </svg>
+              </summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Blog -->
+    <section id="blog" class="section section-blog">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Consejos</span>
+          <h2>Ideas para tu reforma</h2>
+        </div>
+        <div class="blog-grid">
+          {(content.posts ?? []).map((post) => (
+            <article class="blog-card">
+              <div class="blog-img-wrap">
+                <img src={post.image} alt={post.title} loading="lazy" decoding="async" />
+                <span class="blog-category">{post.category}</span>
+              </div>
+              <div class="blog-body">
+                <div class="blog-meta">
+                  <span>{post.date}</span>
+                  <span>·</span>
+                  <span>{post.readTime} de lectura</span>
+                </div>
+                <h3>{post.title}</h3>
+                <p>{post.excerpt}</p>
+                <span class="blog-link">Leer más →</span>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Contacto (estilo web original: 3 sedes + formulario) -->
+    <section id="contacto" class="section section-white">
+      <div class="container">
+        <div class="contact-header">
+          <span class="section-kicker">Contacta ahora con nosotros</span>
+          <h2>Solicita tu presupuesto sin compromiso</h2>
+          <p class="contact-intro">Escríbenos y te respondemos en menos de 24 h. También puedes llamarnos o escribirnos por WhatsApp.</p>
+        </div>
+        <div class="contact-grid">
+          <div class="contact-sedes">
+            {sedes.map((sede) => (
+              <div class="sede-card">
+                <div class="sede-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
+                  </svg>
+                </div>
+                <div class="sede-info">
+                  <strong>{sede.nombre}</strong>
+                  <span>{sede.direccion}</span>
+                  <span class="sede-horario">{sede.horario}</span>
+                </div>
+              </div>
+            ))}
+            <div class="contact-links">
+              <a href={`tel:${content.phone.replace(/\s/g, '')}`} class="contact-link-item">
+                <span class="contact-link-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/>
+                  </svg>
+                </span>
+                <div>
+                  <span class="contact-link-label">Llámanos</span>
+                  <span class="contact-link-value">{content.phone}</span>
+                </div>
+              </a>
+              <a href={`mailto:${content.email}`} class="contact-link-item">
+                <span class="contact-link-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/>
+                  </svg>
+                </span>
+                <div>
+                  <span class="contact-link-label">Escríbenos</span>
+                  <span class="contact-link-value">{content.email}</span>
+                </div>
+              </a>
+            </div>
+          </div>
+          <div class="contact-form-wrap">
+            <h3>Dinos qué necesitas</h3>
+            <p>Te prepararemos un presupuesto a medida.</p>
+            <form class="contact-form" onsubmit="return (function(e){e.preventDefault();alert('Demo: el formulario no envía datos.');return false;})(arguments[0]);">
+              <input type="text" placeholder="Nombre" class="input-field" />
+              <input type="email" placeholder="Email" class="input-field" />
+              <input type="tel" placeholder="Teléfono" class="input-field" />
+              <textarea rows="4" placeholder="Cuéntanos qué necesitas" class="input-field"></textarea>
+              <label class="checkbox-field">
+                <input type="checkbox" />
+                <span>He leído y acepto la política de privacidad</span>
+              </label>
+              <button type="submit" class="btn btn-primary btn-full">Enviar</button>
+              <p class="form-legal">Responsable del tratamiento: {content.businessName}. Trataremos tus datos para responder a tu consulta.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA final -->
+    <section class="cta-final">
+      <div class="cta-bg">
+        <img src={ux('1503387762-592deb58ef4e', 1920)} alt="Reforma integral terminada" loading="lazy" decoding="async" />
+        <div class="cta-bg-overlay"></div>
+      </div>
+      <div class="container cta-final-content">
+        <h2>¿Empezamos tu reforma?</h2>
+        <p>Pide tu presupuesto sin compromiso y descubre cómo podemos transformar tu espacio.</p>
+        <div class="cta-final-btns">
+          <a href="#contacto" class="btn btn-white btn-lg">{content.ctaPrimary}</a>
+          <a href={waLink} target="_blank" rel="noopener" class="btn btn-outline-light btn-lg">Escríbenos por WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <span class="footer-logo">{content.businessName}</span>
+        <p>{content.businessName} nació hace 20 años dentro del sector de la construcción con el fin de ofrecer a nuestros clientes un servicio de calidad, profesional y cercano.</p>
+      </div>
+      <div class="footer-links-col">
+        <h4>Servicios</h4>
+        <ul>
+          <li><a href="#servicios">Reformas</a></li>
+          <li><a href="#servicios">Interiorismo</a></li>
+          <li><a href="#servicios">Cocinas Santos</a></li>
+          <li><a href="#servicios">Impermeabilizaciones</a></li>
+          <li><a href="#servicios">Rehabilitaciones</a></li>
+        </ul>
+      </div>
+      <div class="footer-links-col">
+        <h4>Contacto</h4>
+        <ul>
+          <li><a href={`tel:${content.phone.replace(/\s/g, '')}`}>{content.phone}</a></li>
+          <li><a href={`mailto:${content.email}`}>{content.email}</a></li>
+          <li>{content.address} · {content.city}</li>
+        </ul>
+      </div>
+      <div class="footer-links-col">
+        <h4>Horario</h4>
+        <ul>
+          {(content.hours ?? []).map((row) => (
+            <li>{row.day}: {row.time}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; {year} {content.businessName}. Todos los derechos reservados.</span>
+      <span>Demo de ejemplo · Aviso legal · Privacidad · Cookies</span>
+    </div>
+  </footer>
+
+  <!-- Botón flotante WhatsApp -->
+  <a href={waLink} target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp" class="wa-float">
+    <span class="wa-ping"></span>
+    <svg class="wa-svg" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884"/>
+    </svg>
+  </a>
+</div>
+
+<script>
+  (function () {
+    var root = document.querySelector('.reformas-site');
+    if (!root) return;
+    var menu = root.querySelector('#reformas-menu');
+    var hamburger = root.querySelector('#reformas-hamburger');
+    if (hamburger) {
+      hamburger.addEventListener('click', function () {
+        if (menu) menu.classList.toggle('open');
+        if (hamburger) hamburger.classList.toggle('open');
+      });
+    }
+    root.querySelectorAll('.menu a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        if (menu) menu.classList.remove('open');
+        if (hamburger) hamburger.classList.remove('open');
+      });
+    });
+    document.addEventListener('click', function (e) {
+      var target = e.target as HTMLElement | null;
+      if (menu && menu.classList.contains('open') && target && !target.closest('.topbar')) {
+        menu.classList.remove('open');
+        if (hamburger) hamburger.classList.remove('open');
+      }
+    });
+  })();
+</script>
+
+<style>
+  .reformas-site {
+    --primary: var(--accent);
+    --primary-dark: var(--cta);
+    --secondary: var(--gold);
+    --ink: var(--text);
+    --muted: var(--soft);
+    --white: var(--surface);
+    --line: var(--border);
+    --gray-light: #e8e9eb;
+    --gray-lighter: #f2f3f5;
+    --text-gray: #434955;
+    --text-muted-gray: #676f7c;
+    --shadow-sm: 0 2px 12px rgba(15, 30, 51, 0.06);
+    --shadow: 0 24px 70px rgba(15, 30, 51, 0.12);
+    --shadow-lg: 0 32px 80px rgba(15, 30, 51, 0.16);
+    --radius: 24px;
+    --radius-sm: 16px;
+    --max: 1200px;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+    scroll-behavior: smooth;
+  }
+  .reformas-site * { box-sizing: border-box; }
+  .reformas-site a { color: inherit; text-decoration: none; }
+  .reformas-site img { max-width: 100%; display: block; }
+  .reformas-site button, .reformas-site input, .reformas-site textarea { font: inherit; }
+  .reformas-site .container { width: min(var(--max), calc(100% - 32px)); margin-inline: auto; }
+  .reformas-site .container-narrow { max-width: 820px; }
+
+  .reformas-site .topbar { position: sticky; top: 0; z-index: 50; background: var(--white); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .reformas-site .header-top { background: var(--white); border-bottom: 1px solid var(--gray-lighter); }
+  .reformas-site .header-top-inner { display: flex; align-items: center; justify-content: space-between; min-height: 70px; gap: 16px; }
+  .reformas-site .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 1.3rem; font-weight: 900; letter-spacing: -0.03em; color: var(--primary); }
+  .reformas-site .brand-mark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: var(--white); box-shadow: 0 14px 30px var(--accent-alpha-28); }
+  .reformas-site .brand-name { white-space: nowrap; }
+  @media (max-width: 480px) {
+    .reformas-site .brand-name { white-space: normal; font-size: 1rem; }
+  }
+  .reformas-site .header-top-right { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .reformas-site .header-phone { display: none; align-items: center; gap: 6px; color: var(--text-gray); font-weight: 700; font-size: 0.95rem; }
+  .reformas-site .header-bottom { background: var(--gray-lighter); }
+  .reformas-site .header-bottom .container { display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
+  .reformas-site .menu { display: flex; align-items: center; gap: 28px; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; }
+  .reformas-site .menu a { color: var(--text-muted-gray); transition: color 0.2s; padding: 8px 0; }
+  .reformas-site .menu a:hover { color: var(--primary); }
+  .reformas-site .hamburger { display: none; flex-direction: column; gap: 5px; padding: 8px; border: 0; background: none; cursor: pointer; }
+  .reformas-site .hamburger span { display: block; width: 24px; height: 2px; background: var(--text-gray); border-radius: 2px; transition: transform 0.25s, opacity 0.25s; }
+  .reformas-site .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .reformas-site .hamburger.open span:nth-child(2) { opacity: 0; }
+  .reformas-site .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .reformas-site .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; cursor: pointer; font-weight: 800; font-size: 0.88rem; letter-spacing: 0.04em; text-transform: uppercase; transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s; }
+  .reformas-site .btn:hover { transform: translateY(-2px); }
+  .reformas-site .btn-sm { min-height: 38px; padding: 0 18px; font-size: 0.78rem; }
+  .reformas-site .btn-lg { min-height: 56px; padding: 0 32px; font-size: 0.95rem; }
+  .reformas-site .btn-primary { color: var(--white); background: var(--primary); box-shadow: 0 16px 34px var(--accent-alpha-28); }
+  .reformas-site .btn-primary:hover { background: var(--primary-dark); }
+  .reformas-site .btn-outline-light { color: var(--white); background: transparent; border: 2px solid var(--surface-alpha-48); }
+  .reformas-site .btn-outline-light:hover { background: var(--surface-alpha-14); border-color: var(--white); }
+  .reformas-site .btn-white { color: var(--primary); background: var(--white); box-shadow: 0 16px 34px rgba(15, 30, 51, 0.14); }
+  .reformas-site .btn-full { width: 100%; }
+
+  .reformas-site .hero { position: relative; min-height: 600px; max-height: 90vh; display: flex; align-items: center; overflow: hidden; }
+  .reformas-site .hero-bg { position: absolute; inset: 0; }
+  .reformas-site .hero-bg img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+  .reformas-site .hero-overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.35) 60%, rgba(0,0,0,0.15) 100%); }
+  .reformas-site .hero-content { position: relative; z-index: 2; padding: 80px 0; color: #fff; max-width: 760px; }
+  .reformas-site .hero-badge { display: inline-block; padding: 6px 18px; border-radius: 999px; background: var(--secondary); color: var(--white); font-size: 0.82rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 18px; }
+  .reformas-site .hero-title { margin: 0 0 16px; font-size: clamp(2.4rem, 5vw, 4.2rem); line-height: 1.05; letter-spacing: -0.04em; font-weight: 900; }
+  .reformas-site .hero-subtitle { margin: 0 0 32px; font-size: 1.15rem; opacity: 0.92; line-height: 1.7; }
+  .reformas-site .hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; }
+
+  .reformas-site .section { padding: 72px 0; }
+  .reformas-site .section-white { background: var(--white); }
+  .reformas-site .section-stats { background: var(--primary); color: var(--white); padding: 48px 0; }
+  .reformas-site .section-process { background: linear-gradient(135deg, var(--bg) 0%, var(--accent-alpha) 100%); }
+  .reformas-site .section-why { background: var(--gray-lighter); }
+  .reformas-site .section-testimonials { background: var(--gray-light); }
+  .reformas-site .section-blog { background: var(--bg); }
+  .reformas-site .section-head { max-width: 720px; margin: 0 auto 48px; text-align: center; }
+  .reformas-site .section-kicker { display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px; padding: 6px 16px; border-radius: 999px; background: var(--accent-alpha); color: var(--primary); font-size: 0.78rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+  .reformas-site .section-head h2 { margin: 0 0 14px; font-size: clamp(1.8rem, 3.5vw, 2.8rem); line-height: 1.1; font-weight: 900; letter-spacing: -0.04em; color: var(--text-gray); }
+  .reformas-site .section-head p { margin: 0; color: var(--muted); font-size: 1.05rem; line-height: 1.65; }
+
+  /* Service cards with images (web original style) */
+  .reformas-site .section-services-cards { padding: 72px 0; background: var(--white); }
+  .reformas-site .service-cards-grid { display: grid; grid-template-columns: repeat(1, 1fr); gap: 20px; }
+  .reformas-site .service-card-img { position: relative; border-radius: var(--radius-sm); overflow: hidden; aspect-ratio: 4/3; display: block; }
+  .reformas-site .service-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+  .reformas-site .service-card-img:hover img { transform: scale(1.08); }
+  .reformas-site .service-card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.05) 100%); }
+  .reformas-site .service-card-text { position: absolute; bottom: 0; left: 0; right: 0; padding: 28px; color: #fff; }
+  .reformas-site .service-card-text h3 { margin: 0 0 6px; font-size: 1.3rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; }
+  .reformas-site .service-card-text p { margin: 0 0 10px; font-size: 0.9rem; opacity: 0.9; }
+  .reformas-site .service-card-link { font-size: 0.85rem; font-weight: 800; opacity: 0; transform: translateY(8px); transition: opacity 0.3s, transform 0.3s; }
+  .reformas-site .service-card-img:hover .service-card-link { opacity: 1; transform: translateY(0); }
+
+  /* About text section */
+  .reformas-site .section-about-text { position: relative; padding: 56px 0; background: var(--bg); overflow: hidden; }
+  .reformas-site .about-bg { position: absolute; inset: 0; z-index: 0; }
+  .reformas-site .about-bg img { width: 100%; height: 100%; object-fit: cover; }
+  .reformas-site .about-bg-overlay { position: absolute; inset: 0; background: var(--surface-alpha-78); }
+  .reformas-site .about-text-content { position: relative; z-index: 1; max-width: 820px; margin: 0 auto; text-align: center; }
+  .reformas-site .about-label { display: block; font-size: 1.5rem; font-weight: 700; color: var(--text-gray); margin-bottom: 24px; line-height: 1.3; }
+  .reformas-site .about-paragraphs p { color: var(--muted); line-height: 1.75; margin: 0; }
+
+  .reformas-site .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; text-align: center; }
+  .reformas-site .stat-card { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .reformas-site .stat-value { font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; line-height: 1; }
+  .reformas-site .stat-label { font-size: 0.9rem; opacity: 0.9; }
+
+  /* Why us */
+  .reformas-site .section-why { position: relative; overflow: hidden; }
+  .reformas-site .why-bg { position: absolute; inset: 0; z-index: 0; }
+  .reformas-site .why-bg img { width: 100%; height: 100%; object-fit: cover; }
+  .reformas-site .why-bg-overlay { position: absolute; inset: 0; background: var(--surface-alpha-86); }
+  .reformas-site .section-why .container { position: relative; z-index: 1; }
+  .reformas-site .why-grid { display: grid; grid-template-columns: 1fr; gap: 40px; align-items: start; }
+  .reformas-site .why-pillars { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .reformas-site .why-pillar { display: flex; align-items: flex-start; gap: 14px; padding: 20px; border-radius: var(--radius-sm); background: var(--white); border: 1px solid var(--line); }
+  .reformas-site .why-pillar svg { width: 22px; height: 22px; flex-shrink: 0; color: var(--primary); margin-top: 2px; }
+  .reformas-site .why-pillar h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 800; color: var(--text-gray); }
+  .reformas-site .why-pillar p { margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.55; }
+  .reformas-site .why-title-block h2 { margin: 0 0 20px; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.15; font-weight: 900; letter-spacing: -0.03em; color: var(--text-gray); }
+  .reformas-site .why-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .reformas-site .why-list li { display: flex; align-items: flex-start; gap: 10px; color: var(--text-gray); font-weight: 600; }
+  .reformas-site .why-list svg { width: 22px; height: 22px; flex-shrink: 0; color: var(--primary); margin-top: 1px; }
+
+  .reformas-site .process-grid { display: grid; grid-template-columns: repeat(1, 1fr); gap: 24px; }
+  .reformas-site .process-card { position: relative; padding: 30px 24px; border-radius: var(--radius-sm); background: var(--surface-alpha-96); border: 1px solid var(--line); box-shadow: var(--shadow-sm); overflow: hidden; }
+  .reformas-site .process-card::before { content: ''; position: absolute; inset: 0 auto auto 0; width: 100%; height: 4px; background: linear-gradient(90deg, var(--primary), var(--secondary)); }
+  .reformas-site .process-number { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-bottom: 18px; border-radius: 50%; background: var(--accent-alpha); color: var(--primary); font-size: 0.9rem; font-weight: 900; }
+  .reformas-site .process-card h3 { margin: 0 0 10px; color: var(--text-gray); font-size: 1.05rem; line-height: 1.25; font-weight: 900; letter-spacing: -0.03em; }
+  .reformas-site .process-card p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+
+  .reformas-site .gallery-grid { display: grid; grid-template-columns: repeat(1, 1fr); gap: 16px; }
+  .reformas-site .gallery-item { position: relative; border-radius: var(--radius-sm); overflow: hidden; aspect-ratio: 4 / 3; }
+  .reformas-site .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+  .reformas-site .gallery-item:hover img { transform: scale(1.05); }
+  .reformas-site .gallery-caption { position: absolute; inset: auto 0 0 0; padding: 16px; background: linear-gradient(transparent, rgba(0,0,0,0.7)); color: #fff; }
+  .reformas-site .gallery-caption span { font-weight: 800; font-size: 0.95rem; }
+
+  .reformas-site .testimonials-grid { display: grid; grid-template-columns: repeat(1, 1fr); gap: 20px; }
+  .reformas-site .testimonial-card { margin: 0; padding: 28px; border-radius: var(--radius-sm); background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+  .reformas-site .testimonial-stars { color: var(--secondary); font-size: 1.1rem; margin-bottom: 12px; }
+  .reformas-site .testimonial-card blockquote { margin: 0 0 18px; color: var(--text-gray); line-height: 1.65; font-style: italic; }
+  .reformas-site .testimonial-card figcaption { display: flex; flex-direction: column; gap: 2px; }
+  .reformas-site .testimonial-card figcaption strong { color: var(--primary); font-weight: 800; }
+  .reformas-site .testimonial-card figcaption span { color: var(--muted); font-size: 0.85rem; }
+
+  .reformas-site .faq-list { display: flex; flex-direction: column; gap: 12px; }
+  .reformas-site .faq-item { border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--line); overflow: hidden; }
+  .reformas-site .faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; cursor: pointer; font-weight: 800; color: var(--text-gray); list-style: none; }
+  .reformas-site .faq-item summary::-webkit-details-marker { display: none; }
+  .reformas-site .faq-chevron { width: 20px; height: 20px; flex-shrink: 0; color: var(--primary); transition: transform 0.25s; }
+  .reformas-site .faq-item[open] .faq-chevron { transform: rotate(180deg); }
+  .reformas-site .faq-item p { margin: 0; padding: 0 22px 18px; color: var(--muted); line-height: 1.65; }
+
+  .reformas-site .blog-grid { display: grid; grid-template-columns: repeat(1, 1fr); gap: 20px; }
+  .reformas-site .blog-card { border-radius: var(--radius-sm); background: var(--white); border: 1px solid var(--line); overflow: hidden; transition: transform 0.22s ease, box-shadow 0.22s ease; }
+  .reformas-site .blog-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .reformas-site .blog-img-wrap { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
+  .reformas-site .blog-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+  .reformas-site .blog-card:hover .blog-img-wrap img { transform: scale(1.05); }
+  .reformas-site .blog-category { position: absolute; top: 14px; left: 14px; padding: 4px 12px; border-radius: 999px; background: var(--primary); color: var(--white); font-size: 0.72rem; font-weight: 800; text-transform: uppercase; }
+  .reformas-site .blog-body { padding: 22px; }
+  .reformas-site .blog-meta { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.82rem; margin-bottom: 10px; }
+  .reformas-site .blog-body h3 { margin: 0 0 10px; font-size: 1.05rem; font-weight: 800; color: var(--text-gray); line-height: 1.3; }
+  .reformas-site .blog-body p { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
+  .reformas-site .blog-link { color: var(--primary); font-weight: 800; font-size: 0.88rem; }
+
+  /* Contact */
+  .reformas-site .contact-header { max-width: 720px; margin: 0 auto 40px; text-align: center; }
+  .reformas-site .contact-header h2 { margin: 0 0 14px; font-size: clamp(1.8rem, 3.5vw, 2.8rem); line-height: 1.1; font-weight: 900; letter-spacing: -0.04em; color: var(--text-gray); }
+  .reformas-site .contact-intro { margin: 0; color: var(--muted); line-height: 1.65; }
+  .reformas-site .contact-grid { display: grid; grid-template-columns: 1fr; gap: 40px; align-items: start; }
+  .reformas-site .contact-sedes { display: flex; flex-direction: column; gap: 16px; }
+  .reformas-site .sede-card { display: flex; align-items: flex-start; gap: 14px; padding: 18px; border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--line); }
+  .reformas-site .sede-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-alpha); color: var(--primary); flex-shrink: 0; }
+  .reformas-site .sede-icon svg { width: 20px; height: 20px; }
+  .reformas-site .sede-info { display: flex; flex-direction: column; gap: 2px; }
+  .reformas-site .sede-info strong { color: var(--text-gray); font-size: 0.95rem; }
+  .reformas-site .sede-info span { color: var(--muted); font-size: 0.85rem; }
+  .reformas-site .sede-horario { color: var(--primary) !important; font-weight: 600; }
+  .reformas-site .contact-links { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+  .reformas-site .contact-link-item { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--line); transition: border-color 0.2s, background 0.2s; }
+  .reformas-site .contact-link-item:hover { background: var(--accent-alpha); border-color: var(--accent-alpha-40); }
+  .reformas-site .contact-link-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-alpha); color: var(--primary); flex-shrink: 0; }
+  .reformas-site .contact-link-icon svg { width: 22px; height: 22px; }
+  .reformas-site .contact-link-label { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .reformas-site .contact-link-value { display: block; color: var(--text-gray); font-weight: 800; }
+  .reformas-site .contact-form-wrap { padding: 28px; border-radius: var(--radius); background: var(--bg); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+  .reformas-site .contact-form-wrap h3 { margin: 0 0 6px; font-size: 1.3rem; font-weight: 900; color: var(--text-gray); }
+  .reformas-site .contact-form-wrap > p { margin: 0 0 20px; color: var(--muted); font-size: 0.9rem; }
+  .reformas-site .contact-form { display: flex; flex-direction: column; gap: 14px; }
+  .reformas-site .input-field { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--white); color: var(--text-gray); outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .reformas-site .input-field:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--accent-alpha); }
+  .reformas-site .checkbox-field { display: flex; align-items: flex-start; gap: 10px; font-size: 0.82rem; color: var(--muted); cursor: pointer; }
+  .reformas-site .checkbox-field input { margin-top: 2px; }
+  .reformas-site .form-legal { margin: 0; font-size: 0.75rem; color: var(--muted); line-height: 1.5; }
+
+  .reformas-site .cta-final { position: relative; background: var(--primary); color: var(--white); padding: 80px 0; text-align: center; overflow: hidden; }
+  .reformas-site .cta-bg { position: absolute; inset: 0; z-index: 0; }
+  .reformas-site .cta-bg img { width: 100%; height: 100%; object-fit: cover; }
+  .reformas-site .cta-bg-overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.55) 100%); }
+  .reformas-site .cta-final-content { position: relative; z-index: 1; max-width: 720px; }
+  .reformas-site .cta-final h2 { margin: 0 0 14px; font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; letter-spacing: -0.03em; }
+  .reformas-site .cta-final p { margin: 0 0 28px; opacity: 0.9; font-size: 1.05rem; }
+  .reformas-site .cta-final-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+
+  .reformas-site .footer { background: #1a1d23; color: #cbd1da; padding: 64px 0 0; }
+  .reformas-site .footer-grid { display: grid; grid-template-columns: 1fr; gap: 36px; margin-bottom: 40px; }
+  .reformas-site .footer-logo { display: inline-block; font-size: 1.3rem; font-weight: 900; color: #fff; margin-bottom: 12px; }
+  .reformas-site .footer-brand p { margin: 0; color: #9aa3b2; line-height: 1.6; }
+  .reformas-site .footer-links-col h4 { margin: 0 0 14px; color: #fff; font-size: 1rem; font-weight: 800; }
+  .reformas-site .footer-links-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .reformas-site .footer-links-col li { color: #9aa3b2; font-size: 0.9rem; }
+  .reformas-site .footer-links-col a { color: #9aa3b2; transition: color 0.2s; }
+  .reformas-site .footer-links-col a:hover { color: #fff; }
+  .reformas-site .footer-bottom { display: flex; flex-direction: column; gap: 8px; justify-content: space-between; align-items: center; padding: 20px 0; border-top: 1px solid #2f333c; font-size: 0.8rem; color: #7d8594; }
+
+  .reformas-site .wa-float { position: fixed; bottom: 22px; right: 22px; z-index: 60; width: 58px; height: 58px; display: grid; place-items: center; border-radius: 50%; background: #25d366; color: #fff; box-shadow: 0 12px 30px rgba(37, 211, 102, 0.35); transition: transform 0.2s; }
+  .reformas-site .wa-float:hover { transform: scale(1.08); }
+  .reformas-site .wa-float svg { width: 30px; height: 30px; }
+  .reformas-site .wa-ping { position: absolute; inset: 0; border-radius: 50%; animation: wa-ping 2s infinite; background: rgba(37, 211, 102, 0.35); }
+  @keyframes wa-ping { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(1.6); opacity: 0; } }
+
+  @media (min-width: 640px) {
+    .reformas-site .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    .reformas-site .service-cards-grid { grid-template-columns: repeat(2, 1fr); }
+    .reformas-site .process-grid { grid-template-columns: repeat(2, 1fr); }
+    .reformas-site .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+    .reformas-site .testimonials-grid { grid-template-columns: repeat(2, 1fr); }
+    .reformas-site .blog-grid { grid-template-columns: repeat(2, 1fr); }
+    .reformas-site .why-pillars { grid-template-columns: repeat(2, 1fr); }
+    .reformas-site .footer-grid { grid-template-columns: repeat(2, 1fr); }
+    .reformas-site .header-phone { display: flex; }
+  }
+
+  @media (min-width: 1024px) {
+    .reformas-site .service-cards-grid { grid-template-columns: repeat(4, 1fr); }
+    .reformas-site .process-grid { grid-template-columns: repeat(3, 1fr); }
+    .reformas-site .gallery-grid { grid-template-columns: repeat(3, 1fr); }
+    .reformas-site .blog-grid { grid-template-columns: repeat(3, 1fr); }
+    .reformas-site .why-grid { grid-template-columns: 1fr 1fr; }
+    .reformas-site .contact-grid { grid-template-columns: 1fr 1fr; }
+    .reformas-site .footer-grid { grid-template-columns: 2fr 1fr 1fr 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    .reformas-site .menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+      background: var(--gray-lighter);
+      padding: 8px 16px;
+      border-top: 1px solid var(--line);
+      transform: translateY(-10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s, opacity 0.25s;
+    }
+    .reformas-site .menu.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    .reformas-site .menu a { display: block; width: 100%; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .reformas-site .hamburger { display: flex; }
+  }
+</style>

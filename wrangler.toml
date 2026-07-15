@@ -1,0 +1,23 @@
+# Wrangler config for Cloudflare Pages
+# clara-ibanez-psicologia es reemplazado por boomer-scaffold
+
+name = "clara-ibanez-psicologia"
+compatibility_date = "2026-07-04"
+pages_build_output_dir = "dist"
+
+[build]
+command = "pnpm build"
+
+# Cloudflare Pages configuración:
+# - Framework preset: None (Static site)
+# - Build command: pnpm build
+# - Output directory: dist
+# - No environment variables needed (static site)
+#
+# Para conectar con GitHub:
+# 1. Ve a Cloudflare Dashboard > Workers & Pages
+# 2. Create > Pages > Connect to Git
+# 3. Selecciona el repo y configura:
+#    - Production branch: main
+#    - Build command: pnpm build
+#    - Output directory: dist

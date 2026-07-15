@@ -1,0 +1,519 @@
+---
+import type { ClientConfig } from '@/types/config';
+import type { Palette } from '@/data/palettes';
+
+export interface Props {
+  content: ClientConfig;
+  palette: Palette;
+}
+
+const { content, palette } = Astro.props;
+const { vars } = palette;
+const style =
+  `--bg:${vars.bg};` +
+  `--surface:${vars.surface};` +
+  `--text:${vars.text};` +
+  `--soft:${vars.soft};` +
+  `--accent:${vars.accent};` +
+  `--gold:${vars.gold};` +
+  `--cta:${vars.cta};` +
+  `--border:${vars.border}`;
+
+const navLinks = [
+  { label: 'Sobre mí', href: '#sobre' },
+  { label: 'Servicios', href: '#servicios' },
+  { label: 'Cómo funciona', href: '#como-funciona' },
+  { label: 'Opiniones', href: '#opiniones' },
+  { label: 'Blog', href: '#blog' },
+  { label: 'Contacto', href: '#contacto' },
+];
+
+const year = new Date().getFullYear();
+const waLink = `https://wa.me/${content.whatsapp}?text=Hola%2C%20me%20interesa%20pedir%20cita`;
+
+const heroImage = content.heroImage || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80';
+const aboutImage = content.galleryImages[0] || 'https://images.unsplash.com/photo-1600585154343-be6161a56a0c?auto=format&fit=crop&w=800&q=80';
+const credentialBadge = content.credentialBadge || content.ownerRole;
+---
+
+<div id="demo-root" style={style} class="psi-demo overflow-x-hidden font-body text-[var(--text)] bg-[var(--bg)] transition-colors duration-300">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <header class="psi-header fixed top-[52px] sm:top-[52px] z-30 w-full border-b border-transparent transition-colors duration-300">
+    <nav class="mx-auto flex max-w-[1100px] items-center justify-between px-4 py-4 md:px-6 md:py-5">
+      <a href="#" class="psi-logo flex items-center gap-2 font-serif text-[1.1rem] font-semibold tracking-[0.05em] text-[var(--text)] md:text-[1.3rem]">
+        {content.businessName.split(' ')[0]} <span class="text-[var(--gold)]">{content.businessName.split(' ')[1] || ''}</span>
+      </a>
+      <ul class="psi-nav hidden items-center gap-10 text-xs font-normal uppercase tracking-[0.1em] lg:flex">
+        {navLinks.map((link) => (
+          <li><a href={link.href} class="text-[var(--text)] transition-colors hover:text-[var(--accent)]">{link.label}</a></li>
+        ))}
+      </ul>
+      <a href="#contacto" class="hidden rounded-full bg-[var(--cta)] px-6 py-3 text-xs font-medium uppercase tracking-[0.05em] text-white transition hover:opacity-90 lg:inline-flex">{content.ctaPrimary}</a>
+      <button class="psi-mobile-btn lg:hidden" id="psi-menu-toggle" aria-label="Menú" aria-expanded="false">☰</button>
+    </nav>
+    <ul class="psi-mobile-nav hidden flex-col gap-4 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-4 text-sm font-medium uppercase tracking-[0.05em] lg:hidden">
+      {navLinks.map((link) => (
+        <li><a href={link.href} class="block py-1 text-[var(--text)]">{link.label}</a></li>
+      ))}
+      <li><a href="#contacto" class="block rounded-full bg-[var(--cta)] px-4 py-2 text-center text-white">{content.ctaPrimary}</a></li>
+    </ul>
+  </header>
+
+  <main class="pt-[72px] md:pt-[88px]">
+    <!-- HERO -->
+    <section class="psi-section relative overflow-hidden">
+      <div class="psi-hero-shape absolute -right-[5%] -top-[10%] h-[120%] w-1/2 rounded-bl-[200px] bg-[var(--accent)]/10 opacity-50"></div>
+      <div class="relative mx-auto grid max-w-[1100px] items-center gap-10 px-4 py-12 md:gap-16 md:px-6 md:py-16 lg:grid-cols-2 lg:py-24">
+        <div class="max-w-[540px] lg:order-1">
+          <span class="mb-4 inline-block rounded-full bg-[var(--accent)]/10 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.15em] text-[var(--accent)] md:mb-6 md:px-4 md:py-2 md:text-xs">
+            {content.heroBadge}
+          </span>
+          <h1 class="font-serif text-[clamp(2rem,8vw,4rem)] font-normal leading-[1.1] tracking-[-0.02em] text-[var(--text)]">
+            <Fragment set:html={content.tagline.replace(/^(.*)$/, '$1').replace(/\b(volver a sentirte tú|sentirte tú|encontrarte|estar bien|calma|claridad)\b/gi, '<em class="not-italic text-[var(--accent)]">$1</em>')} />
+          </h1>
+          <p class="mt-6 text-base leading-[1.75] text-[var(--soft)] md:mt-8 md:text-[1.15rem] md:leading-[1.8]">{content.heroSub}</p>
+          <div class="mt-8 flex flex-col gap-3 md:mt-10 md:flex-row md:flex-wrap md:gap-4">
+            <a href="#contacto" class="rounded-full bg-[var(--cta)] px-6 py-3.5 text-center text-xs font-medium uppercase tracking-[0.05em] text-white shadow-lg shadow-[var(--cta)]/20 transition hover:-translate-y-0.5 hover:opacity-90 md:px-8 md:py-4 md:text-sm">{content.ctaPrimary}</a>
+            <a href={waLink} target="_blank" rel="noopener" class="rounded-full border border-[var(--border)] bg-[var(--surface)] px-6 py-3.5 text-center text-xs font-medium uppercase tracking-[0.05em] text-[var(--text)] transition hover:border-[var(--gold)] hover:bg-[var(--gold)]/5 md:px-8 md:py-4 md:text-sm">Escríbeme por WhatsApp</a>
+          </div>
+        </div>
+        <div class="psi-hero-image relative mx-auto max-w-sm lg:order-2 lg:max-w-none">
+          <div class="psi-hero-frame relative">
+            <img
+              src={heroImage}
+              alt={content.ownerName}
+              class="h-[380px] w-full object-cover transition-all duration-500 hover:grayscale-0 md:h-[500px] lg:h-[600px]"
+              style="border-radius: 200px 200px 0 0; filter: grayscale(20%);"
+            />
+          </div>
+          <div class="absolute -bottom-3 -left-4 rounded-xl bg-[var(--surface)] p-4 shadow-xl md:-bottom-5 md:-left-8 md:p-5 lg:-left-10">
+            <strong class="block font-serif text-base text-[var(--accent)] md:text-lg">{credentialBadge}</strong>
+            <p class="text-[11px] text-[var(--soft)] md:text-xs">Presencial en {content.city} y online</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOBRE MÍ -->
+    <section id="sobre" class="psi-section bg-[var(--surface)]">
+      <div class="mx-auto grid max-w-[1100px] items-center gap-10 px-4 md:gap-16 md:px-6 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
+        <div class="psi-about-image relative order-2 lg:order-1">
+          <img
+            src={aboutImage}
+            alt={`Consulta de ${content.businessName}`}
+            class="h-[320px] w-full object-cover md:h-[400px] lg:h-[500px]"
+            style="border-radius: 0 80px 0 80px;"
+          />
+        </div>
+        <div class="order-1 lg:order-2">
+          <h2 class="psi-section-title relative inline-block font-serif text-[clamp(1.6rem,6vw,2.5rem)] font-normal leading-[1.2]">Profesionalidad con trato humano</h2>
+          <p class="mt-6 font-serif text-[1.1rem] italic leading-[1.6] text-[var(--accent)] md:mt-8 md:text-[1.3rem]">
+            {content.about.split('. ')[0]}.
+          </p>
+          <p class="mt-4 leading-[1.7] text-[var(--soft)] md:mt-6">{content.about.split('. ').slice(1).join('. ')}</p>
+          <div class="mt-8 space-y-3 border-t border-[var(--border)] pt-6 md:mt-10 md:pt-8">
+            {(content.aboutPoints ?? []).map((point) => (
+              <div class="flex items-start gap-3 text-sm text-[var(--text)]">
+                <span class="text-[var(--gold)] font-bold">—</span>
+                {point}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICIOS -->
+    <section id="servicios" class="psi-section">
+      <div class="mx-auto max-w-[1100px] px-4 md:px-6">
+        <div class="mx-auto max-w-[600px] text-center">
+          <h2 class="font-serif text-[clamp(1.6rem,6vw,2.5rem)] font-normal leading-[1.2]">¿En qué puedo ayudarte?</h2>
+          <p class="mt-4 leading-[1.7] text-[var(--soft)] md:mt-5">{content.servicesIntro}</p>
+        </div>
+        <div class="mt-10 grid gap-4 sm:grid-cols-2 md:gap-6 lg:mt-14">
+          {content.services.slice(0, 2).map((service, idx) => (
+            <article class={`psi-service-card group relative rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-6 transition-all duration-300 md:p-10 ${idx === 1 ? 'bg-[var(--text)] text-[var(--bg)]' : ''}`}>
+              <div class="absolute left-0 top-0 h-1 w-full origin-left scale-x-0 bg-[var(--accent)] transition-transform duration-300 group-hover:scale-x-100"></div>
+              <span class="font-serif text-[2.5rem] leading-none text-[var(--gold)] opacity-30 md:text-[3rem]">0{idx + 1}</span>
+              <h3 class={`mt-3 font-serif text-xl font-normal md:mt-4 md:text-2xl ${idx === 1 ? 'text-[var(--bg)]' : 'text-[var(--text)]'}`}>{service.title}</h3>
+              <p class={`mt-2 leading-relaxed md:mt-3 ${idx === 1 ? 'text-[var(--bg)]/80' : 'text-[var(--soft)]'}`}>{service.desc}</p>
+              {service.price && (
+                <div class={`mt-5 font-serif text-3xl md:mt-6 md:text-4xl ${idx === 1 ? 'text-[var(--gold)]' : 'text-[var(--accent)]'}`}>
+                  {service.price.split(' ')[0]} <span class="font-body text-sm font-light text-[var(--soft)] md:text-base">{service.price.split(' ').slice(1).join(' ')}</span>
+                </div>
+              )}
+              <p class={`mt-5 border-t pt-3 text-[11px] md:mt-6 md:pt-4 md:text-xs ${idx === 1 ? 'border-white/20 text-[var(--bg)]/60' : 'border-[var(--border)] text-[var(--soft)]'}`}>
+                {idx === 0 ? 'La primera sesión es de evaluación. Sin compromiso de continuar.' : 'Sesiones de 60 minutos. Recomendable una primera cita individual breve con cada uno.'}
+              </p>
+            </article>
+          ))}
+        </div>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:mt-6 lg:grid-cols-4 md:gap-6">
+          {content.services.slice(2).map((service) => (
+            <article class="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5 transition hover:-translate-y-1 hover:border-[var(--accent)]/40 hover:shadow-lg md:p-7">
+              <h3 class="font-serif text-lg font-normal text-[var(--text)] md:text-xl">{service.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--soft)]">{service.desc}</p>
+              {service.price && <p class="mt-4 inline-block rounded-full bg-[var(--accent)]/10 px-3 py-1 text-xs font-medium text-[var(--accent)]">{service.price}</p>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CÓMO FUNCIONA -->
+    <section id="como-funciona" class="psi-section bg-[var(--gold)]/10">
+      <div class="mx-auto max-w-[1100px] px-4 md:px-6">
+        <div class="mx-auto max-w-[600px] text-center">
+          <h2 class="font-serif text-[clamp(1.6rem,6vw,2.5rem)] font-normal leading-[1.2]">Empezar es muy fácil</h2>
+          <p class="mt-4 leading-[1.7] text-[var(--soft)] md:mt-5">Tres pasos. Sin papeleo, sin listas de espera de meses.</p>
+        </div>
+        <div class="mt-10 grid gap-8 md:grid-cols-3 md:gap-12 lg:mt-14">
+          {[
+            { n: '01', title: 'Contacta', desc: 'Escríbeme por WhatsApp o rellena el formulario. Te respondo en menos de 24 horas. No hay secretaría: hablas directamente conmigo.' },
+            { n: '02', title: 'Primera cita', desc: 'Me cuentas qué te trae. Valoramos juntos si encajamos y te explico cómo sería el trabajo. Sin contratos, sin paquetes obligatorios.' },
+            { n: '03', title: 'Empezamos', desc: 'Si decides continuar, acordamos horario y frecuencia. Normalmente semanal al principio. Vamos ajustando según tu evolución.' },
+          ].map((step) => (
+            <div class="relative pt-6 md:pt-8">
+              <span class="absolute -top-2 left-0 font-serif text-[4rem] font-semibold leading-none text-[var(--gold)] opacity-20 md:text-[5rem]">{step.n}</span>
+              <h3 class="mt-6 font-serif text-xl font-normal text-[var(--text)] md:mt-8 md:text-2xl">{step.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--soft)] md:mt-3 md:text-[0.95rem]">{step.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- OPINIONES -->
+    <section id="opiniones" class="psi-section bg-[var(--surface)]">
+      <div class="mx-auto max-w-[1100px] px-4 md:px-6">
+        <div class="mx-auto max-w-[600px] text-center">
+          <h2 class="font-serif text-[clamp(1.6rem,6vw,2.5rem)] font-normal leading-[1.2]">Lo que dicen quienes ya confían</h2>
+        </div>
+        <div class="mt-10 grid gap-4 md:gap-6 lg:mt-14 lg:grid-cols-3">
+          {(content.testimonials ?? []).map((t) => (
+            <figure class="flex h-full flex-col rounded-[20px] border border-[var(--border)] bg-[var(--bg)] p-6 md:p-8">
+              <div class="flex gap-0.5 text-[var(--gold)]">
+                {[0, 1, 2, 3, 4].map(() => (
+                  <svg class="h-4 w-4 md:h-5 md:w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg>
+                ))}
+              </div>
+              <blockquote class="mt-4 flex-1 font-serif text-base italic leading-relaxed text-[var(--text)] md:mt-5 md:text-lg">"{t.text}"</blockquote>
+              <figcaption class="mt-5 border-t border-[var(--border)] pt-4 md:mt-6 md:pt-5">
+                <p class="font-medium text-[var(--text)]">{t.author}</p>
+                <p class="text-xs text-[var(--soft)]">{t.meta}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOG -->
+    <section id="blog" class="psi-section bg-[var(--bg)]">
+      <div class="mx-auto max-w-[1100px] px-4 md:px-6">
+        <div class="mx-auto max-w-[600px] text-center">
+          <h2 class="font-serif text-[clamp(1.6rem,6vw,2.5rem)] font-normal leading-[1.2]">Desde el blog</h2>
+          <p class="mt-4 leading-[1.7] text-[var(--soft)] md:mt-5">Contenido útil y cercano para que sigas aprendiendo. Publicamos cada semana.</p>
+        </div>
+        <div class="mt-10 grid gap-6 md:grid-cols-3 lg:mt-14">
+          {(content.posts ?? []).map((post) => (
+            <article class="group flex h-full flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] transition hover:-translate-y-1 hover:shadow-xl">
+              <div class="relative aspect-[16/10] overflow-hidden">
+                <img src={post.image} alt={post.title} loading="lazy" decoding="async" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                <span class="absolute left-4 top-4 rounded-full bg-[var(--accent)]/10 px-3 py-1 text-xs font-semibold text-[var(--accent)] backdrop-blur-sm">{post.category}</span>
+              </div>
+              <div class="flex flex-1 flex-col p-6">
+                <div class="flex items-center gap-3 text-xs text-[var(--soft)]">
+                  <span>{post.date}</span>
+                  <span class="h-1 w-1 rounded-full bg-[var(--soft)]"></span>
+                  <span>{post.readTime} de lectura</span>
+                </div>
+                <h3 class="mt-3 font-serif text-lg font-normal leading-snug text-[var(--text)] transition group-hover:text-[var(--accent)]">{post.title}</h3>
+                <p class="mt-2 flex-1 text-sm leading-relaxed text-[var(--soft)]">{post.excerpt}</p>
+                <span class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)]">
+                  Leer más
+                  <svg class="h-4 w-4 transition group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                </span>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section id="contacto" class="psi-section">
+      <div class="mx-auto max-w-[1100px] px-4 md:px-6">
+        <div class="grid gap-10 md:gap-16 lg:grid-cols-2">
+          <div>
+            <h2 class="font-serif text-[clamp(1.6rem,6vw,2.5rem)] font-normal leading-[1.2]">¿Hablamos?</h2>
+            <p class="mt-4 leading-[1.7] text-[var(--soft)] md:mt-5">Déjame un mensaje y te respondo personalmente. También puedes escribirme directamente por WhatsApp o llamarme.</p>
+
+            <div class="mt-8 space-y-5 md:mt-10 md:space-y-6">
+              <div class="flex items-start gap-4">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)]/10 text-[var(--accent)]">
+                  <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884"/></svg>
+                </span>
+                <div>
+                  <strong class="block font-serif text-lg text-[var(--text)]">WhatsApp</strong>
+                  <p class="text-sm text-[var(--soft)]">{content.phone} (respondo en horario de consulta)</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-4">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)]/10 text-[var(--accent)]">
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+                </span>
+                <div>
+                  <strong class="block font-serif text-lg text-[var(--text)]">Consulta</strong>
+                  <p class="text-sm text-[var(--soft)]">{content.address} · {content.city}</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-4">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)]/10 text-[var(--accent)]">
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/></svg>
+                </span>
+                <div>
+                  <strong class="block font-serif text-lg text-[var(--text)]">Email</strong>
+                  <p class="text-sm text-[var(--soft)]">{content.email}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-8 rounded-xl border-l-[3px] border-[var(--gold)] bg-[var(--bg)] p-5 md:mt-10 md:p-6">
+              {(content.hours ?? []).map((row) => (
+                <div class="flex justify-between border-b border-[var(--border)] py-2 text-sm last:border-b-0">
+                  <span class="text-[var(--soft)]">{row.day}</span>
+                  <span class="font-medium text-[var(--text)]">{row.time}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm md:p-8">
+            <form onsubmit="event.preventDefault(); alert('Demo: el formulario no envía datos.');">
+              <div class="mb-5">
+                <label class="mb-2 block text-xs font-medium uppercase tracking-[0.1em] text-[var(--soft)]">Nombre</label>
+                <input type="text" placeholder="¿Cómo te llamas?" required class="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-[var(--text)] placeholder:text-[var(--soft)]/60 focus:border-[var(--accent)] focus:outline-none" />
+              </div>
+              <div class="mb-5">
+                <label class="mb-2 block text-xs font-medium uppercase tracking-[0.1em] text-[var(--soft)]">Email</label>
+                <input type="email" placeholder="tu@email.com" required class="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-[var(--text)] placeholder:text-[var(--soft)]/60 focus:border-[var(--accent)] focus:outline-none" />
+              </div>
+              <div class="mb-5">
+                <label class="mb-2 block text-xs font-medium uppercase tracking-[0.1em] text-[var(--soft)]">Teléfono</label>
+                <input type="tel" placeholder="Opcional, pero útil" class="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-[var(--text)] placeholder:text-[var(--soft)]/60 focus:border-[var(--accent)] focus:outline-none" />
+              </div>
+              <div class="mb-6">
+                <label class="mb-2 block text-xs font-medium uppercase tracking-[0.1em] text-[var(--soft)]">¿Qué te trae por aquí?</label>
+                <textarea rows="4" placeholder="Cuéntame brevemente qué te ocurre. No hace falta que sea perfecto." required class="w-full resize-y rounded-lg border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-[var(--text)] placeholder:text-[var(--soft)]/60 focus:border-[var(--accent)] focus:outline-none"></textarea>
+              </div>
+              <button type="submit" class="w-full rounded-full bg-[var(--cta)] px-6 py-4 text-sm font-medium uppercase tracking-[0.05em] text-white transition hover:opacity-90">Enviar mensaje</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="psi-section bg-[var(--surface)]">
+      <div class="mx-auto max-w-[800px] px-4 md:px-6">
+        <div class="text-center">
+          <h2 class="font-serif text-[clamp(1.6rem,6vw,2.5rem)] font-normal leading-[1.2]">Preguntas frecuentes</h2>
+        </div>
+        <div class="mt-8 space-y-3 md:mt-12 md:space-y-4">
+          {(content.faq ?? []).map((item) => (
+            <details class="group rounded-[20px] border border-[var(--border)] bg-[var(--bg)] p-4 md:p-6 [&_svg]:open:rotate-180">
+              <summary class="flex cursor-pointer items-center justify-between gap-4 font-serif text-base font-normal text-[var(--text)] marker:content-[''] md:text-lg">
+                {item.q}
+                <svg class="h-5 w-5 shrink-0 text-[var(--gold)] transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+              </summary>
+              <p class="mt-3 leading-relaxed text-[var(--soft)] md:mt-4">{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA FINAL -->
+    <section class="bg-[var(--accent)] py-14 text-center md:py-20">
+      <div class="mx-auto max-w-3xl px-4 md:px-6">
+        <h2 class="font-serif text-[clamp(1.6rem,6vw,2.5rem)] font-normal text-white">¿Listo para dar el paso?</h2>
+        <p class="mx-auto mt-4 max-w-xl text-sm text-white/85 md:text-base">Reserva tu cita hoy mismo. Sin compromiso y con la confianza de quienes ya cuentan con nosotros.</p>
+        <div class="mt-6 flex flex-col justify-center gap-3 md:mt-8 md:flex-row md:flex-wrap md:gap-4">
+          <a href="#contacto" class="rounded-full bg-white px-6 py-3.5 text-center text-xs font-medium uppercase tracking-[0.05em] text-[var(--accent)] transition hover:opacity-90 md:px-8 md:py-4 md:text-sm">{content.ctaPrimary}</a>
+          <a href={waLink} target="_blank" rel="noopener" class="rounded-full border border-white/40 bg-white/10 px-6 py-3.5 text-center text-xs font-medium uppercase tracking-[0.05em] text-white transition hover:bg-white/20 md:px-8 md:py-4 md:text-sm">Escríbeme por WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-[var(--border)] bg-[var(--surface)] py-10 text-center md:py-12">
+    <div class="mx-auto max-w-[1100px] px-4 md:px-6">
+      <p class="psi-logo mb-3 justify-center font-serif text-[1.1rem] font-semibold tracking-[0.05em] text-[var(--text)] md:text-[1.3rem]">
+        {content.businessName.split(' ')[0]} <span class="text-[var(--gold)]">{content.businessName.split(' ')[1] || ''}</span>
+      </p>
+      <p class="text-xs leading-relaxed text-[var(--soft)] md:text-sm">
+        {content.ownerName} · {content.ownerRole} · {content.city} · Atención presencial y online
+      </p>
+      <p class="mt-3 text-xs text-[var(--soft)]">
+        © {year} · <a href="#" class="text-[var(--gold)] hover:opacity-70">Política de privacidad</a> · <a href="#" class="text-[var(--gold)] hover:opacity-70">Aviso legal</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Botón flotante de WhatsApp -->
+  <a
+    href={waLink}
+    target="_blank"
+    rel="noopener"
+    aria-label="Escríbeme por WhatsApp"
+    class="fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-green-500 text-white shadow-2xl transition hover:scale-110 hover:bg-green-600"
+  >
+    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-40"></span>
+    <svg class="relative h-7 w-7" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884"/></svg>
+  </a>
+
+  <script>
+    (function () {
+      const header = document.querySelector('.psi-header');
+      window.addEventListener('scroll', () => {
+        if (!header) return;
+        if (window.scrollY > 50) {
+          header.classList.add('scrolled');
+        } else {
+          header.classList.remove('scrolled');
+        }
+      });
+
+      const toggle = document.getElementById('psi-menu-toggle');
+      const mobileNav = document.querySelector('.psi-mobile-nav');
+      if (toggle && mobileNav) {
+        toggle.addEventListener('click', () => {
+          const isOpen = mobileNav.classList.toggle('hidden');
+          mobileNav.classList.toggle('flex', !isOpen);
+          toggle.setAttribute('aria-expanded', String(!isOpen));
+        });
+        mobileNav.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileNav.classList.add('hidden');
+            mobileNav.classList.remove('flex');
+            toggle.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+            }
+          });
+        },
+        { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
+      );
+
+      document.querySelectorAll('.psi-section').forEach((section) => {
+        section.classList.add('fade-in');
+        observer.observe(section);
+      });
+    })();
+  </script>
+</div>
+
+<style>
+  .psi-demo {
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'Inter', system-ui, sans-serif;
+  }
+
+  .font-serif {
+    font-family: var(--font-serif);
+  }
+  .font-body {
+    font-family: var(--font-body);
+  }
+
+  .psi-header.scrolled {
+    border-bottom-color: var(--border);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(10px);
+  }
+
+  .psi-logo span:empty {
+    display: none;
+  }
+
+  .psi-hero-frame::after {
+    content: '';
+    position: absolute;
+    bottom: -16px;
+    left: -16px;
+    width: 100%;
+    height: 100%;
+    border: 1px solid var(--gold);
+    border-radius: 200px 200px 0 0;
+    opacity: 0.6;
+    z-index: -1;
+  }
+
+  .psi-section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 0;
+    width: 60px;
+    height: 2px;
+    background: var(--gold);
+  }
+
+  .psi-mobile-nav {
+    transition: all 0.2s ease;
+  }
+  .psi-mobile-nav:not(.hidden) {
+    display: flex;
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 1023px) {
+    .psi-hero-shape {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .psi-hero-frame img {
+      height: 360px;
+    }
+    .psi-hero-frame::after {
+      bottom: -10px;
+      left: -10px;
+    }
+    .psi-demo .rounded-full {
+      width: 100%;
+      justify-content: center;
+    }
+    .psi-logo {
+      font-size: 0.95rem;
+      white-space: normal;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .psi-hero-frame img {
+      height: 320px;
+    }
+  }
+</style>

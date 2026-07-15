@@ -1,0 +1,28 @@
+---
+// src/pages/index.astro — Home que renderiza el componente de sector según config.json
+import { siteConfig } from '@/lib/config';
+import { getPalette } from '@/data/palettes';
+import TemplateLayout from '@/layouts/TemplateLayout.astro';
+
+// Mapa sector → componente (lazy loading para tree-shaking)
+const sectorComponents: Record<string, () => Promise<{ default: any }>> = {
+  psicologo2: () => import('@/components/sectors/Psicologo2Site.astro'),
+  psicologo: () => import('@/components/sectors/PsicologoSite.astro'),
+  fisioterapeuta: () => import('@/components/sectors/FisioterapeutaSite.astro'),
+  veterinario: () => import('@/components/sectors/VeterinarioSite.astro'),
+  farmacia: () => import('@/components/sectors/FarmaciaSite.astro'),
+  odontologo: () => import('@/components/sectors/OdontologoSite.astro'),
+  educacion: () => import('@/components/sectors/AutoescuelaSite.astro'),
+  reformas: () => import('@/components/sectors/ReformasSite.astro'),
+  otro: () => import('@/components/DemoSite.astro'),
+};
+
+const sector = siteConfig.meta.sector;
+const loader = sectorComponents[sector] ?? sectorComponents.otro;
+const SectorSite = (await loader()).default;
+const palette = getPalette(siteConfig.defaultPalette);
+---
+
+<TemplateLayout config={siteConfig}>
+  <SectorSite content={siteConfig} palette={palette} />
+</TemplateLayout>
